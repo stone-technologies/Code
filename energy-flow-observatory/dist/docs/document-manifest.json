@@ -1,0 +1,29 @@
+{
+  "snapshot": "2026-11-24T05:33:17.644301+00:00",
+  "documents": [
+    {
+      "file": "01-model-and-algorithms.md",
+      "sha256": "a16d4373db3d882acbb38dce92451612e92989ab8f11193e9a81bc7dc0789524"
+    },
+    {
+      "file": "02-data-and-coverage.md",
+      "sha256": "e4c83a759a30ba80ae5ab0ffa5c2b490cd4288fcd5ad032e8e802d9da1b8aa5b"
+    },
+    {
+      "file": "03-sensitivity-and-interpretation.md",
+      "sha256": "8f320599545190d3101b607884f4fb4c9b02f056061891a1a667da4063508f8a"
+    },
+    {
+      "file": "04-validation-and-limits.md",
+      "sha256": "f3394747beb3e621ed8ede36e89198f55c9ada5f8afb299cea63b053581ec4e4"
+    },
+    {
+      "file": "05-worked-examples-and-user-guide.md",
+      "sha256": "4bbd7adad5f59fcddf1a3ff85710cfa7c4b8cb79e5e70b335a1754899f8bb640"
+    },
+    {
+      "file": "06-software-and-reproduction.md",
+      "sha256": "59c42f980b11a59665ba2839e660f44e09193f47842414803d8fc65453bd2472"
+    }
+  ]
+}

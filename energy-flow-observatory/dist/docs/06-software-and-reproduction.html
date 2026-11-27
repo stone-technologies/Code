@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Software,
+reproduction, and
+deployment | Energy Flow Observatory</title><link rel="stylesheet" href="documents.css"><link rel="icon" href="../favicon.svg" type="image/svg+xml"></head>
+<body><header><a href="../index.html">Energy Flow Observatory</a><div><a href="index.html">Model documents</a> &nbsp; / &nbsp; <a href="06-software-and-reproduction.pdf">Download PDF</a></div></header><main><h1
+id="software-reproduction-and-deployment">Software, reproduction, and
+deployment</h1>
+<p>The application is a static website. The interface, saved dataset,
+numerical solver, geographic geometry, and documents are ordinary files.
+Scenario calculations run in the visitor’s browser. No scenario is
+submitted to a server-side optimization service. Settings are encoded in
+the URL, so opening or sharing a scenario link can transmit those query
+parameters to the static host.</p>
+<h2 id="repository-layout">1. Repository layout</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Path</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dist/index.html</code></td>
+<td>Application structure and controls</td>
+</tr>
+<tr class="even">
+<td><code>dist/styles.css</code></td>
+<td>Layout, typography, responsive behavior, and visual states</td>
+</tr>
+<tr class="odd">
+<td><code>dist/app.js</code></td>
+<td>UI state, visualizations, historical comparisons, downloads, and
+worker requests</td>
+</tr>
+<tr class="even">
+<td><code>dist/pairs.js</code></td>
+<td>Country-directory classification and direct-pair scenario
+eligibility</td>
+</tr>
+<tr class="odd">
+<td><code>dist/solver.js</code></td>
+<td>Capacity construction, flow algorithms, and model outputs</td>
+</tr>
+<tr class="even">
+<td><code>dist/worker.js</code></td>
+<td>Asynchronous numerical requests and a bounded result cache</td>
+</tr>
+<tr class="odd">
+<td><code>dist/data/energy-data.json</code></td>
+<td>Saved analytical inputs, metadata, observations, and reference
+values</td>
+</tr>
+<tr class="even">
+<td><code>dist/data/world.json</code></td>
+<td>Country geometry for the map</td>
+</tr>
+<tr class="odd">
+<td><code>docs/</code></td>
+<td>Editable explanations of the model and application</td>
+</tr>
+<tr class="even">
+<td><code>scripts/</code></td>
+<td>Numerical reproduction and document-building programs</td>
+</tr>
+<tr class="odd">
+<td><code>review/</code></td>
+<td>Reproducible numerical review and worked-example results</td>
+</tr>
+<tr class="even">
+<td><code>dist/docs/</code></td>
+<td>Published HTML and PDF documents</td>
+</tr>
+</tbody>
+</table>
+<p>The application uses relative paths. It can therefore be served at a
+domain root or a project subdirectory, including a GitHub Pages project
+site. Opening <code>index.html</code> directly as a local file is not
+the intended way to run it, because browsers restrict module, worker,
+and data access from file URLs.</p>
+<h2 id="run-the-site-locally">2. Run the site locally</h2>
+<p>From the repository root:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> http.server 8000 <span class="at">--directory</span> dist</span></code></pre></div>
+<p>Open <code>http://localhost:8000</code>. The website needs no package
+installation, build step, API key, or database. Python provides only the
+local static file server in this command. The model itself runs in
+JavaScript.</p>
+<p>Use a current browser with ES modules, Web Workers, SVG, and canvas
+support. The application downloads a saved data file and geographic
+geometry once during initialization. Its calculations can then use those
+in-memory inputs without contacting UN Comtrade.</p>
+<h2 id="from-a-control-change-to-a-result">3. From a control change to a
+result</h2>
+<p>The user selects a commodity, annual baseline, shock, and capacity
+assumptions. The interface converts displayed percentage controls into
+fractions. For example, a displayed 50% cut becomes
+<code>cut: 0.5</code>.</p>
+<p>The selected annual panel and normalized options are passed to a
+dedicated worker. The worker calls the requested numerical operation and
+returns its result under a request identifier. The interface also
+retains a scenario version. A result from an earlier scenario cannot
+overwrite the current result after the user changes controls.</p>
+<p>Pending calculations clear stale scenario metrics and disable result
+downloads. Unsupported pair scenarios do not send a quantitative
+corridor calculation. They display a coverage reason instead. Historical
+exploration remains available on its own eligible observations.</p>
+<p>The worker stores at most 60 request results. Its key includes the
+operation, product, year, options, and operation settings. This avoids
+repeating an identical scenario during a session. The cache is
+appropriate for the shipped immutable panel. A future feature that
+replaces data without reloading the page must also invalidate this cache
+or include a data-version identifier in its key.</p>
+<h2 id="the-numerical-module">4. The numerical module</h2>
+<p>The browser’s numerical module exports seven main operations.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Returned object</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>buildProblem(panel, options)</code></td>
+<td>Checked capacities, supported arcs, direct loss, and numerical
+scale</td>
+</tr>
+<tr class="even">
+<td><code>maximumService(problem, withCut)</code></td>
+<td>Maximum total service and, when requested, a minimum-cut
+certificate</td>
+</tr>
+<tr class="odd">
+<td><code>solveScenario(panel, options)</code></td>
+<td>Ordered allocation, country and source totals, bilateral flows,
+metrics, and alternative-support benchmark</td>
+</tr>
+<tr class="even">
+<td><code>sensitivityCurve(panel, options, settings)</code></td>
+<td>Common-severity loss curves, thresholds, outage loss, and integrated
+stress</td>
+</tr>
+<tr class="odd">
+<td><code>sensitivityGrid(panel, options, settings)</code></td>
+<td>Aggregate loss across supply and route headroom combinations</td>
+</tr>
+<tr class="even">
+<td><code>rankSuppliers(panel, options, settings)</code></td>
+<td>Separate supplier-shock outcomes at a common severity</td>
+</tr>
+<tr class="odd">
+<td><code>countryEnvelopes(panel, options)</code></td>
+<td>Separate buyer minima and maxima at maximum aggregate service</td>
+</tr>
+</tbody>
+</table>
+<p><code>buildProblem</code> and <code>maximumService</code> are useful
+for inspection and reproduction. The worker exposes the other five
+calculations as <code>solve</code>, <code>curve</code>,
+<code>grid</code>, <code>ranking</code>, and <code>envelopes</code>
+operations.</p>
+<h3 id="an-example-call">An example call</h3>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> {solveScenario} <span class="im">from</span> <span class="st">&#39;./dist/solver.js&#39;</span><span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> panel <span class="op">=</span> data<span class="op">.</span><span class="at">products</span><span class="op">.</span><span class="at">lng</span><span class="op">.</span><span class="at">panels</span>[<span class="st">&#39;2025&#39;</span>]<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> result <span class="op">=</span> <span class="fu">solveScenario</span>(panel<span class="op">,</span> {</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">spareSupply</span><span class="op">:</span> <span class="fl">0.10</span><span class="op">,</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">linkExpansion</span><span class="op">:</span> <span class="fl">0.25</span><span class="op">,</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">routeMode</span><span class="op">:</span> <span class="st">&#39;existing&#39;</span><span class="op">,</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">shocks</span><span class="op">:</span> [{<span class="dt">code</span><span class="op">:</span> <span class="dv">842</span><span class="op">,</span> <span class="dt">cut</span><span class="op">:</span> <span class="fl">0.50</span>}]</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>For a single corridor, supply cuts are omitted:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode javascript"><code class="sourceCode javascript"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">const</span> result <span class="op">=</span> <span class="fu">solveScenario</span>(panel<span class="op">,</span> {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">spareSupply</span><span class="op">:</span> <span class="fl">0.10</span><span class="op">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">linkExpansion</span><span class="op">:</span> <span class="fl">0.25</span><span class="op">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">routeMode</span><span class="op">:</span> <span class="st">&#39;existing&#39;</span><span class="op">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">shocks</span><span class="op">:</span> []<span class="op">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">corridor</span><span class="op">:</span> {<span class="dt">sourceCode</span><span class="op">:</span> <span class="dv">842</span><span class="op">,</span> <span class="dt">targetCodes</span><span class="op">:</span> [<span class="dv">251</span>]<span class="op">,</span> <span class="dt">cut</span><span class="op">:</span> <span class="fl">1.0</span>}</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>})<span class="op">;</span></span></code></pre></div>
+<p>The interface checks direct-pair eligibility before submitting such a
+request. A program calling the numerical module directly must preserve
+the same distinction between known quantities, unknown observations, and
+outside-panel roles. The numerical module is not a substitute for the
+coverage checks in <code>pairs.js</code>.</p>
+<h3 id="input-bounds">Input bounds</h3>
+<p>The interface offers supply headroom from 0% to 50% and
+existing-route expansion from 0% to 100%. The numerical module accepts
+nonnegative fractions up to 10 for both parameters. Shock fractions must
+lie in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0,1]</annotation></semantics></math>.
+Duplicate supplier selections are rejected. Supplier cuts and a corridor
+cut cannot be combined in one request.</p>
+<p>The lower-level range is broader than the interface range to support
+controlled experiments. It does not imply that a 1,000% increase is an
+empirically credible capacity assumption.</p>
+<h3 id="returned-quantities">Returned quantities</h3>
+<p>The solver’s volumes are in million barrels. A result includes the
+selected options, aggregate metrics, country service, supplier usage,
+bilateral capacities and allocations, an aggregate benchmark under the
+other support, and the first-stage minimum cut. Calculation time is
+reported for operational inspection. It is not a model outcome.</p>
+<p>The numerical edge object includes both a nonnegative optimization
+baseline and a <code>known</code> flag. For an unknown observed pair,
+the numeric reference used by the optimization must not be presented as
+a measured zero. The interface’s export functions apply this
+distinction.</p>
+<h2 id="reproduce-the-examples-and-numerical-comparison">5. Reproduce
+the examples and numerical comparison</h2>
+<p>The examples use the JavaScript implementation directly:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> scripts/worked_examples.mjs</span></code></pre></div>
+<p>The independent review constructs linear programs in Python:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements-validation.txt</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/validate_reference.py</span></code></pre></div>
+<p>The second command invokes Node.js to obtain browser-model results,
+then compares them with an independently constructed SciPy/HiGHS
+formulation. Its output records the snapshot and solver hashes. Keep
+these hashes when comparing one release with another. Agreement on a
+model name or a calendar date alone does not establish that two
+calculations used identical inputs.</p>
+<p>These reproduction commands start from the saved analytical snapshot.
+Reconstructing that snapshot from raw Comtrade responses requires
+upstream material that is not included in this repository. The <a
+href="02-data-and-coverage.html">data document</a> identifies that
+boundary explicitly.</p>
+<h2 id="rebuild-the-documents">6. Rebuild the documents</h2>
+<p>The Markdown files under <code>docs/</code> are the editable document
+sources. The build script produces individual HTML and PDF versions, a
+combined manual, and a document archive:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/build_docs.py</span></code></pre></div>
+<p>This command needs Pandoc and either Tectonic or XeLaTeX. It uses
+Tectonic when available. Set <code>ENERGY_DOCS_PDF_ENGINE=xelatex</code>
+to select XeLaTeX explicitly. The shipped documents are already
+rendered, so these programs are not needed to run or host the
+application. HTML mathematics is rendered as MathML without a remote
+equation service. The PDF output uses ordinary text, equations, tables,
+and internal links.</p>
+<p>Document builds should follow changes to model equations, input
+definitions, defaults, output fields, or behavior. Rebuilds alone do not
+update the numerical snapshot or rerun the independent comparison.</p>
+<h2 id="publish-the-static-application">7. Publish the static
+application</h2>
+<p>Any static host can serve the contents of <code>dist/</code>.
+Preserve the directory structure so the worker, model, data, and
+documents resolve through their relative paths. A host needs to serve
+JavaScript modules with an appropriate JavaScript content type and
+permit same-origin worker loading.</p>
+<p>For GitHub Pages, one straightforward arrangement is a source
+repository with the files in this layout and a <code>gh-pages</code>
+branch containing the contents of <code>dist/</code> at its root. In the
+repository’s Pages settings, choose that branch and its root folder as
+the publishing source. The included <code>.nojekyll</code> file marks
+the output as a prebuilt static site. GitHub’s <a
+href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">publishing-source
+documentation</a> describes the supported branch and Actions
+options.</p>
+<p>Publishing the repository and publishing the website are separate
+actions. A public source repository does not, by itself, enable Pages. A
+successful deployment should be followed by opening the reported website
+URL and running at least one representative scenario.</p>
+<h2 id="what-updating-the-data-requires">8. What updating the data
+requires</h2>
+<p>The demo contains no scheduled refresh, Comtrade credential, hidden
+API proxy, or automatic parameter fit. Its visible snapshot date belongs
+to the saved input file.</p>
+<p>A data update should define the new vintage, preserve the reporting
+identifiers, reconstruct quantity and eligibility decisions, rebuild
+matched panels, update observation statuses, and rerun the numerical
+review. If country roles or commodity definitions change, historical
+comparisons must be revisited before old and new totals are treated as
+comparable.</p>
+<p>Changing only the timestamp would not constitute a data update.
+Replacing the data file without revisiting its masks could change
+missing observations into apparent zeros. Both would compromise
+interpretation even if the numerical optimizer still found a feasible
+solution.</p>
+<h2 id="a-practical-review-sequence">9. A practical review sequence</h2>
+<p>First read the model’s capacities and three objective priorities.
+Next check the commodity units, reporter cohort, and known-pair masks.
+Reproduce one worked example, then run the independent
+linear-programming comparison. Inspect the selected country’s allocation
+range before drawing a distributional conclusion. Finally, vary supply
+and route headroom to see whether the substantive conclusion survives
+reasonable alternatives.</p>
+<p>This sequence connects an operational result to its assumptions. It
+also separates questions that the released demo can resolve from
+questions that require additional data or a different
+model.</p></main><footer>Energy Flow Observatory · Model documents · Saved snapshot: 24 November 2026</footer></body></html>
