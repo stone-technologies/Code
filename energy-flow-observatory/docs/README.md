@@ -13,6 +13,6 @@ These documents describe the released Energy Flow Observatory from its saved ana
 
 Start with the worked examples for an introduction. Read the model, data, and sensitivity documents for the mathematical specification. The validation document explains what the numerical comparisons establish and what remains to be tested empirically.
 
-[Complete manual, PDF](../dist/docs/Energy_Flow_Observatory_Model_Manual.pdf) · [All documents, ZIP](../dist/docs/Energy_Flow_Observatory_Model_Documents.zip) · [Online documentation](https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/)
+[Complete manual, PDF](../dist/docs/Energy_Flow_Observatory_Model_Manual.pdf) · [All documents, ZIP](../dist/docs/Energy_Flow_Observatory_Model_Documents.zip) · [Online documentation](https://stone-technologies.github.io/maritime_shock/docs/)
 
 The snapshot is dated 24 November 2026. Scenarios can be reproduced from the saved analytical inputs. The repository does not include every raw Comtrade response or the complete upstream construction history. That boundary is documented in the data guide.

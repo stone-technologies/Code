@@ -151,9 +151,9 @@ that total fixed, it protects the least-served importer in proportional
 terms. Holding both priorities fixed to numerical tolerance, it chooses
 flows closest to the baseline. This document defines that calculation
 and explains the algorithms used in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../solver.js}{the
+\href{https://stone-technologies.github.io/maritime_shock/docs/../solver.js}{the
 solver}.
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/03-sensitivity-and-interpretation.pdf}{Sensitivity
+\href{https://stone-technologies.github.io/maritime_shock/docs/03-sensitivity-and-interpretation.pdf}{Sensitivity
 and interpretation} defines the quantities displayed around the
 solution.
 
@@ -162,7 +162,7 @@ solution.
 One solve concerns one commodity and one annual baseline. The shipped
 application has crude oil and LNG panels for 2021 and 2025. The data
 snapshot and scope are recorded in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../data/energy-data.json}{energy-data.json}.
+\href{https://stone-technologies.github.io/maritime_shock/docs/../data/energy-data.json}{energy-data.json}.
 
 Crude volumes are physical crude barrels. LNG volumes are liquid LNG
 barrels. Every numerical quantity inside the solver is expressed in
@@ -258,7 +258,7 @@ network, but it is not described as a measured increase from an observed
 zero. The matrix, tables, tooltips, and exports retain the distinction.
 
 The
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../pairs.js}{country-pair
+\href{https://stone-technologies.github.io/maritime_shock/docs/../pairs.js}{country-pair
 module} controls whether a direct pair shock can be launched from the
 website. It requires distinct country identities, active source and
 buyer roles, and a known baseline quantity. A known-zero pair can be
@@ -804,7 +804,7 @@ numerical amount.
 performance}\label{execution-and-performance}
 
 The principal calculation runs in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../worker.js}{a
+\href{https://stone-technologies.github.io/maritime_shock/docs/../worker.js}{a
 Web Worker}, so solving does not block the browser's main interface
 thread. The worker exposes five operations: scenario allocation,
 severity curve, headroom grid, supplier ranking, and country envelopes.
@@ -821,7 +821,7 @@ selected scenario's country and route allocation. The grid, supplier
 rankings, and most sensitivity calculations require aggregate service
 only and therefore call the primary maximum-flow calculation. A
 single-source severity curve uses the exact hinge formula derived in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/03-sensitivity-and-interpretation.pdf}{the
+\href{https://stone-technologies.github.io/maritime_shock/docs/03-sensitivity-and-interpretation.pdf}{the
 sensitivity document}.
 
 If \(m=|I|\), \(n=|J|\), and \(e=|A|\), the primary network has
@@ -878,9 +878,9 @@ Implementation
 \bottomrule\noalign{}
 \endlastfoot
 Panel totals and residual scale & \texttt{normalisePanel} in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../solver.js}{solver.js} \\
+\href{https://stone-technologies.github.io/maritime_shock/docs/../solver.js}{solver.js} \\
 Scenario capacities and admissible arcs & \texttt{buildProblem} in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../solver.js}{solver.js} \\
+\href{https://stone-technologies.github.io/maritime_shock/docs/../solver.js}{solver.js} \\
 Maximum service and cut & \texttt{maximumService} and \texttt{Dinic} \\
 Best minimum service fraction & \texttt{bestFairness} and
 \texttt{fairFeasible} \\
@@ -889,11 +889,11 @@ Minimum absolute change & \texttt{minimumChangeAllocation} and
 Selected scenario output & \texttt{solveScenario} \\
 Separate importer extrema & \texttt{countryEnvelopes} \\
 Coverage and direct-pair eligibility &
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../pairs.js}{pairs.js} \\
+\href{https://stone-technologies.github.io/maritime_shock/docs/../pairs.js}{pairs.js} \\
 Background operations and result cache &
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../worker.js}{worker.js} \\
+\href{https://stone-technologies.github.io/maritime_shock/docs/../worker.js}{worker.js} \\
 Controls, visualizations, and exports &
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../app.js}{app.js} \\
+\href{https://stone-technologies.github.io/maritime_shock/docs/../app.js}{app.js} \\
 \end{longtable}
 
 \newpage
@@ -937,7 +937,7 @@ formed by adding an export declaration to the corresponding import
 declaration. Such a sum would count two reports of the same bilateral
 trade as two flows. The \texttt{source} and \texttt{direction} fields in
 the
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../data/energy-data.json}{saved
+\href{https://stone-technologies.github.io/maritime_shock/docs/../data/energy-data.json}{saved
 dataset} record the perspective used here. The
 \href{https://comtradeplus.un.org/en/reference-tables?table=dataitem}{UN
 Comtrade data-item reference} describes the upstream quantity and
@@ -1213,7 +1213,7 @@ exporter \(b\) to importer \(a\).
 
 The directory classifies each pair in the following order, implemented
 by
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../pairs.js}{\texttt{describePair}}.
+\href{https://stone-technologies.github.io/maritime_shock/docs/../pairs.js}{\texttt{describePair}}.
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
@@ -1317,7 +1317,7 @@ use this same comparison set. A pair with a usable quantity in only one
 year can still display that year's quantity in the matrix, but its
 change remains unavailable. The implementation is \texttt{historical()}
 in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../app.js}{\texttt{app.js}}.
+\href{https://stone-technologies.github.io/maritime_shock/docs/../app.js}{\texttt{app.js}}.
 
 Two consequences follow. First, the comparison set can change when the
 selected years change. A total for 2021 when compared with 2022 need not
@@ -1359,7 +1359,7 @@ representations.
 Map filtering changes what is drawn. It does not remove a country or an
 arc from the optimization. A visually sparse map and an all-pairs matrix
 can therefore represent the same model solution. The
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../data/GEOGRAPHY_NOTICE.txt}{geography
+\href{https://stone-technologies.github.io/maritime_shock/docs/../data/GEOGRAPHY_NOTICE.txt}{geography
 notice} records the source and public-domain status.
 
 \subsection{9. File structure and
@@ -1440,7 +1440,7 @@ severity curves and headroom grid, and shows how to read flow changes in
 map, network, and matrix form. All formulas refer to one commodity and
 one annual panel. The underlying constraints and allocation priorities
 are defined in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/01-model-and-algorithms.pdf}{Model
+\href{https://stone-technologies.github.io/maritime_shock/docs/01-model-and-algorithms.pdf}{Model
 and algorithms}.
 
 \subsection{1. The quantities behind the headline
@@ -2250,16 +2250,16 @@ Implementation
 \bottomrule\noalign{}
 \endlastfoot
 Aggregate loss, direct exposure, and recovery & \texttt{summary} in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../solver.js}{solver.js} \\
+\href{https://stone-technologies.github.io/maritime_shock/docs/../solver.js}{solver.js} \\
 Routing penalty and country results & \texttt{solveScenario} in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../solver.js}{solver.js} \\
+\href{https://stone-technologies.github.io/maritime_shock/docs/../solver.js}{solver.js} \\
 Severity points, thresholds, and integrated stress &
 \texttt{sensitivityCurve} \\
 Headroom grid & \texttt{sensitivityGrid} \\
 Controlled exporter ranking & \texttt{rankSuppliers} \\
 Separate country allocation bounds & \texttt{countryEnvelopes} \\
 Observed turnover and volume change intensity & \texttt{historical} in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../app.js}{app.js} \\
+\href{https://stone-technologies.github.io/maritime_shock/docs/../app.js}{app.js} \\
 Map, circular network, and matrix & \texttt{renderNetwork},
 \texttt{renderMatrix}, and \texttt{matrixData} \\
 Country and flow exports & \texttt{countryCSV}, \texttt{flowCSV}, and
@@ -2317,7 +2317,7 @@ routine.
 check}\label{numerical-quantities-to-check}
 
 Use the notation in the
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/01-model-and-algorithms.pdf}{model
+\href{https://stone-technologies.github.io/maritime_shock/docs/01-model-and-algorithms.pdf}{model
 specification}. Let \(x_{ij}\) be the reported allocation, \(s_i\) the
 post-shock supply capacity, \(u_{ij}\) the route capacity, and \(D_j\)
 the baseline import target. Let \(F^*\) and \(\alpha^*\) be the first
@@ -2452,17 +2452,17 @@ review}\label{reproducing-the-numerical-review}
 The review scripts compare the released browser implementation with an
 independent linear-programming formulation using the saved panels. The
 browser implementation is in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/../solver.js}{\texttt{solver.js}}.
+\href{https://stone-technologies.github.io/maritime_shock/docs/../solver.js}{\texttt{solver.js}}.
 The independent formulation is in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/reproduction/scripts/validate_reference.py}{\texttt{validate\_reference.py}},
+\href{https://stone-technologies.github.io/maritime_shock/docs/reproduction/scripts/validate_reference.py}{\texttt{validate\_reference.py}},
 with browser cases exported by
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/reproduction/scripts/export_cases.mjs}{\texttt{export\_cases.mjs}}.
+\href{https://stone-technologies.github.io/maritime_shock/docs/reproduction/scripts/export_cases.mjs}{\texttt{export\_cases.mjs}}.
 
 Install the separate review dependencies from
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/reproduction/requirements-validation.txt}{\texttt{requirements-validation.txt}}.
+\href{https://stone-technologies.github.io/maritime_shock/docs/reproduction/requirements-validation.txt}{\texttt{requirements-validation.txt}}.
 They are needed for the numerical review, not for running the website.
 The machine-readable result is
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/reproduction/review/validation-results.json}{\texttt{review/validation-results.json}}.
+\href{https://stone-technologies.github.io/maritime_shock/docs/reproduction/review/validation-results.json}{\texttt{review/validation-results.json}}.
 Keep that result with the exact source revision and input data when
 comparing releases.
 
@@ -2849,9 +2849,9 @@ and scenario assumptions.
 
 This guide moves from a small example that can be checked by hand to the
 larger scenarios shipped with the application. The companion
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/01-model-and-algorithms.pdf}{model
+\href{https://stone-technologies.github.io/maritime_shock/docs/01-model-and-algorithms.pdf}{model
 document} gives the full optimization problem, while
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/03-sensitivity-and-interpretation.pdf}{sensitivity
+\href{https://stone-technologies.github.io/maritime_shock/docs/03-sensitivity-and-interpretation.pdf}{sensitivity
 and interpretation} defines the shock measures.
 
 \subsection{1. A small network that can be checked by
@@ -2978,7 +2978,7 @@ The script reads the saved snapshot and writes
 as the browser. It does not need network access or a data-service
 credential. The independent Python comparison is a separate exercise
 described in
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/04-validation-and-limits.pdf}{validation
+\href{https://stone-technologies.github.io/maritime_shock/docs/04-validation-and-limits.pdf}{validation
 and limits}.
 
 The examples below use the 2025 annual baseline, 10\% replacement-supply
@@ -3484,7 +3484,7 @@ identical inputs.
 These reproduction commands start from the saved analytical snapshot.
 Reconstructing that snapshot from raw Comtrade responses requires
 upstream material that is not included in this repository. The
-\href{https://energy-flow-observatory.kqureshi310430.chatgpt.site/docs/02-data-and-coverage.pdf}{data
+\href{https://stone-technologies.github.io/maritime_shock/docs/02-data-and-coverage.pdf}{data
 document} identifies that boundary explicitly.
 
 \subsection{6. Rebuild the documents}\label{rebuild-the-documents}

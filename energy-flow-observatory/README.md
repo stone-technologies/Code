@@ -2,7 +2,7 @@
 
 An interactive capacity model for crude oil and LNG trade. Explore supply cuts, bilateral restrictions, replacement supply, and changes in country-to-country flows.
 
-[Open the demo](https://energy-flow-observatory.kqureshi310430.chatgpt.site/) · [Model documents](docs/README.md)
+[Website](https://stone-technologies.github.io/maritime_shock/) · [Model documents](docs/README.md) · [Source](https://github.com/stone-technologies/maritime_shock/tree/energy-flow-observatory/energy-flow-observatory)
 
 ## Run locally
 

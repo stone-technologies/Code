@@ -15,7 +15,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs"
 OUTPUT = ROOT / "dist" / "docs"
-LIVE = "https://energy-flow-observatory.kqureshi310430.chatgpt.site/"
+SITE_URL = "https://stone-technologies.github.io/maritime_shock/"
+REPOSITORY_URL = "https://github.com/stone-technologies/maritime_shock/tree/energy-flow-observatory/energy-flow-observatory"
 
 STYLE = """
 :root{color-scheme:light;--paper:#f6f3eb;--ink:#242b29;--green:#2c625a;--line:#d4d3c7}
@@ -28,9 +29,9 @@ nav#TOC{font:14px/1.6 system-ui,sans-serif;border:1px solid var(--line);padding:
 @media print{body{background:white;font-size:11pt}header,nav#TOC,footer{display:none}main{max-width:none;padding:0}h1{font-size:24pt}h2{break-after:avoid}table{display:table;font-size:9pt}pre{white-space:pre-wrap}a{color:inherit}}
 """
 
-TEMPLATE = """<!doctype html>
+TEMPLATE = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$pagetitle$ | Energy Flow Observatory</title><link rel="stylesheet" href="documents.css"><link rel="icon" href="../favicon.svg" type="image/svg+xml"></head>
-<body><header><a href="../index.html">Energy Flow Observatory</a><div><a href="index.html">Model documents</a> &nbsp; / &nbsp; <a href="$pdfname$">Download PDF</a></div></header><main>$body$</main><footer>Energy Flow Observatory · Model documents · Saved snapshot: 24 November 2026</footer></body></html>
+<body><header><a href="../index.html">Energy Flow Observatory</a><div><a href="index.html">Model documents</a> &nbsp; / &nbsp; <a href="$pdfname$">Download PDF</a></div></header><main>$body$</main><footer><a href="{REPOSITORY_URL}">Source on GitHub</a> · Saved snapshot: 24 November 2026</footer></body></html>
 """
 
 TEX_HEADER = r"""
@@ -76,7 +77,7 @@ def links_for_output(text: str, suffix: str) -> str:
         elif target == "../requirements-validation.txt":
             target = "reproduction/requirements-validation.txt"
         if suffix == ".pdf" and not re.match(r"https?://|#", target):
-            target = LIVE + "docs/" + target
+            target = SITE_URL + "docs/" + target
         return f"[{label}]({target})"
     return re.sub(r"\[([^\]]+)\]\(([^)]+)\)", replace, text)
 
