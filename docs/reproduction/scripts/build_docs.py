@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs"
 OUTPUT = ROOT / "dist" / "docs"
 SITE_URL = "https://stone-technologies.github.io/maritime_shock/"
-REPOSITORY_URL = "https://github.com/stone-technologies/maritime_shock/tree/energy-flow-observatory/energy-flow-observatory"
+REPOSITORY_URL = "https://github.com/stone-technologies/maritime_shock"
 
 STYLE = """
 :root{color-scheme:light;--paper:#f6f3eb;--ink:#242b29;--green:#2c625a;--line:#d4d3c7}
