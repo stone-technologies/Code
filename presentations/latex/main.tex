@@ -1,0 +1,225 @@
+\documentclass[12pt,aspectratio=169]{beamer}
+\geometry{paperwidth=22.4cm,paperheight=12.6cm}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usefonttheme{serif}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}
+\definecolor{ink}{HTML}{242B29}
+\definecolor{teal}{HTML}{2C625A}
+\definecolor{rust}{HTML}{A64B36}
+\definecolor{line}{HTML}{D4D3C7}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{item}{fg=teal}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{itemize item}{\raise.25ex\hbox{\tiny$\bullet$}}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{frametitle}{\vspace{4mm}\insertframetitle\par\vspace{1.5mm}\textcolor{line}{\rule{\textwidth}{0.4pt}}}
+\setlength{\parskip}{4pt}
+\hypersetup{pdftitle={Energy Trade Networks: Model, Evidence, and Transport},pdfauthor={Khizar Qureshi},pdfsubject={Model construction, 2022 evaluation, and 2026 transport implications},pdfcreator={LaTeX},hidelinks}
+\newcommand{\lead}[1]{{\color{teal}\bfseries #1}}
+\newcommand{\takeaway}[1]{\vfill\textcolor{line}{\rule{\textwidth}{0.4pt}}\par\vspace{1mm}{\normalsize\bfseries #1}}
+\begin{document}
+
+\begin{frame}[t]{Energy trade as a directed network}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.52\textwidth}
+\lead{Build one network for each commodity and year.}
+\begin{itemize}
+\setlength\itemsep{5pt}
+\item UN Comtrade bilateral quantities, 2021--2025.
+\item Crude oil: HS 270900. LNG: HS 271111.
+\item An edge runs from exporter $i$ to importer $j$.
+\end{itemize}
+\vspace{1mm}
+\[
+B_{ij}=\text{baseline trade},\qquad
+S_i=\sum_j B_{ij},\quad D_j=\sum_i B_{ij}.
+\]
+\small
+$S_i$ is observed export supply to the covered buyers.\\
+$D_j$ is the baseline import target.
+\par\vspace{1mm}
+Crude uses physical barrels. LNG uses liquid barrels. Missing quantities remain distinct from zeros.
+\end{column}
+\begin{column}{.44\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,every node/.style={font=\small},country/.style={circle,draw=ink,line width=.6pt,minimum size=9mm,inner sep=1pt}]
+\node at (0,3.05) {Exporters};\node at (3.6,3.05) {Importers};
+\node[country] (i1) at (0,2.3) {$i_1$};
+\node[country] (i2) at (0,1) {$i_2$};
+\node[country] (i3) at (0,-.3) {$i_3$};
+\node[country] (j1) at (3.6,2.3) {$j_1$};
+\node[country] (j2) at (3.6,1) {$j_2$};
+\node[country] (j3) at (3.6,-.3) {$j_3$};
+\draw[->,teal,line width=1.5pt] (i1)--(j1);
+\draw[->,teal,line width=1.1pt] (i1)--(j2);
+\draw[->,teal,line width=1.1pt] (i2)--(j3);
+\draw[->,teal,line width=1.8pt] (i3)--(j2);
+\draw[->,rust,dashed,line width=.8pt] (i2)--(j1);
+\draw[->,rust,dashed,line width=.8pt] (i3)--(j3);
+\node[align=center,text width=5.5cm] at (1.8,-1.65) {Solid: recorded trade\\Dashed: candidate links};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\takeaway{A complete candidate graph tests substitution. It does not create physical shipping capacity.}
+\end{frame}
+
+\begin{frame}[t]{Protect total imports, then distribute the shortfall}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.49\textwidth}
+\lead{Feasible flows}
+\par $x_{ij}$ is allocated trade and $y_j=\sum_i x_{ij}$.
+
+\[
+0\le x_{ij}\le U_{ij},\qquad
+\sum_j x_{ij}\le s_i,\qquad y_j\le D_j.
+\]
+
+\[
+s_i=\begin{cases}
+(1-q_i)S_i & \text{affected exporter},\\
+(1+h)S_i & \text{other exporter}.
+\end{cases}
+\]
+\small
+$q_i$: supply cut. $h$: replacement supply allowance.\\[3pt]
+Existing links: $U_{ij}=(1+r)B_{ij}$, with link expansion $r$. A selected corridor can be restricted further.
+\par
+Complete mode admits all active nonself pairs, with $U_{ij}=\min\{(1+h)S_i,D_j\}$ and the same supply limits.
+\end{column}
+\begin{column}{.46\textwidth}
+\lead{Three objectives, in order}
+\par\vspace{1mm}
+\textbf{1. Serve as much as possible.}
+
+\[F^*=\max_x\sum_j y_j.\]
+
+\textbf{2. Protect the least-served importer.}
+
+\[\alpha^*=\max_{x,\alpha}\alpha,
+\qquad y_j\ge\alpha D_j,\quad \sum_j y_j=F^*.\]
+
+\textbf{3. Keep trade close to the baseline.}
+
+\[\min_x\sum_{ij}|x_{ij}-B_{ij}|.\]
+
+\small Here $\alpha$ is the minimum served share across buyers with $D_j>0$. Step 3 preserves $F^*$ and this share.
+\end{column}
+\end{columns}
+\takeaway{This is a conditional capacity model. Prices, inventories and voyage times are not yet included.}
+\end{frame}
+
+\begin{frame}[t]{2022: recent trade data improved the forecasts}
+\small Separate monthly forecasting test, Jan--Dec 2022. Pre-2022 calibration. Assumed reporting delay: three months.
+\par
+\[
+\mathrm{WAPE}=100\frac{\sum_{(i,j,t)\in\Omega}|\widehat v_{ijt}-v_{ijt}|}
+{\sum_{(i,j,t)\in\Omega}v_{ijt}}.
+\]
+
+\small $v$: observed monthly trade. $\widehat v$: forecast. $\Omega$: cells with usable quantities. Lower error is better.
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.56\textwidth}
+\vspace{2mm}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Bilateral WAPE} & \textbf{Crude} & \textbf{LNG}\\
+\midrule
+Same month last year & 44.45\% & 60.42\%\\[2pt]
+Adaptive direct & \textbf{33.76\%} & \textbf{47.65\%}\\[2pt]
+Network projection & 34.16\% & 47.84\%\\
+\bottomrule
+\end{tabular}
+\par\vspace{2mm}
+\lead{Relative WAPE reduction: 24\% crude, 21\% LNG.}
+\end{column}
+\begin{column}{.40\textwidth}
+\vspace{1mm}
+\textbf{Adaptive forecast}\par
+Six-month average of released rates. Seasonal weight: 0\% crude, 25\% LNG.
+\par\vspace{1mm}
+\textbf{Network projection}\par
+Reconcile bilateral forecasts with forecast exporter and importer totals.
+\end{column}
+\end{columns}
+\takeaway{Most of the gain comes from adaptation. Network constraints add little bilateral accuracy here.}
+\end{frame}
+
+\begin{frame}[t]{2022: trade shifted across partners}
+\centering
+\includegraphics[width=.97\textwidth,height=7.0cm,keepaspectratio]{figures/observed_redirections_2021_2022.pdf}
+\par\vspace{1mm}
+\small These are selected observed changes. Customs counterparties do not trace vessel itineraries.
+\takeaway{A useful stress test must allow both lost links and expanding replacement flows.}
+\end{frame}
+
+\begin{frame}[t]{2026: Hormuz remains a shared transport bottleneck}
+\small Iran--US crisis. Observed throughput through Q3 2026, released 16 November.
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.64\textwidth}
+\vspace{1mm}
+\includegraphics[width=\textwidth]{figures/hormuz_throughput.pdf}
+\end{column}
+\begin{column}{.32\textwidth}
+\vspace{3mm}
+\lead{A common passage}\par
+Several exporters depend on the same strait. Their disruptions are linked.
+\par\vspace{2mm}
+\lead{Different substitution options}\par
+Crude has limited pipeline bypass options. Gulf LNG has no feasible bypass.
+\par\vspace{2mm}
+\small The rebound in Q3 still leaves throughput far below Q4 2025.
+\end{column}
+\end{columns}
+\takeaway{Observed traffic measures the disruption. It does not identify usable route capacity.}
+\end{frame}
+
+\begin{frame}[t]{Replacement supply must be able to reach the buyer}
+\small Proposed transport extension, solved separately for crude and LNG.
+\begin{columns}[T,onlytextwidth]
+\begin{column}{.57\textwidth}
+\vspace{1mm}
+\lead{Add shared routes and vessel time}
+\par $z_{ijr}$ is cargo on route $r$ from $i$ to $j$ in one planning period.
+
+\[
+\underbrace{\sum_{ijr} a_{kr}z_{ijr}\le K_k}_{\text{shared bottleneck }k},
+\qquad \sum_r z_{ijr}=x_{ij}.
+\]
+
+\small $a_{kr}=1$ when route $r$ uses $k$. $K_k$ is usable passage or terminal capacity, in the same cargo units as $z$.
+
+\[
+\underbrace{\sum_{ijr}\tau_{ijr}z_{ijr}\le HNQ}_{\text{fleet capacity over time}}.
+\]
+
+\small $\tau$: full voyage-cycle days. $H$: period days.\\
+$N$: available vessels. $Q$: cargo volume per vessel.\\
+A steady-state approximation, with separate fleets.
+\end{column}
+\begin{column}{.39\textwidth}
+\vspace{1mm}
+\lead{Measure the shock}
+
+\[
+L(s)=\frac{V(0)-V(s)}{V(0)}.
+\]
+
+\small $V(s)$ is maximum served imports under shock $s$, using the same demand target.
+\par\vspace{2mm}
+Vary passage capacity, outage duration, port delay and replacement supply together.
+\par\vspace{2mm}
+Rank bottlenecks by the additional imports served when capacity is restored.
+\end{column}
+\end{columns}
+\takeaway{The next step is a route-and-time stress test, informed by port, vessel and inventory data.}
+\end{frame}
+
+\end{document}

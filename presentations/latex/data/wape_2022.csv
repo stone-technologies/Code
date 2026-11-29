@@ -1,0 +1,7 @@
+product,window,lag_months,model,bilateral_wape_percent
+crude,2022 full year,3,Seasonal last year,44.45020850022368
+crude,2022 full year,3,Tuned direct blend,33.76008278906838
+crude,2022 full year,3,Forecast-margin network,34.15816346138142
+lng,2022 full year,3,Seasonal last year,60.42166269925704
+lng,2022 full year,3,Tuned direct blend,47.6512073505693
+lng,2022 full year,3,Forecast-margin network,47.83866774431653

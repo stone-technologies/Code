@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Model
+and
+algorithms | Energy Flow Observatory</title><link rel="stylesheet" href="documents.css"><link rel="icon" href="../favicon.svg" type="image/svg+xml"></head>
+<body><header><a href="../index.html">Energy Flow Observatory</a><div><a href="index.html">Model documents</a> &nbsp; / &nbsp; <a href="01-model-and-algorithms.pdf">Download PDF</a></div></header><main><h1
+id="model-and-algorithms">Model and algorithms</h1>
+<p>The Energy Flow Observatory asks a capacity question: after a
+specified loss of export availability or bilateral route capacity, how
+much of the measured annual import volume can still be supplied, and how
+would the remaining flows be allocated?</p>
+<p>The answer is conditional on an observed trade panel and two explicit
+flexibility assumptions. The first allows unaffected exporters to supply
+additional volume. The second allows recorded bilateral links to expand.
+A separate complete-route calculation removes the restriction to
+recorded links while retaining the supply limits, import targets,
+self-pair exclusion, and any specified corridor restriction.</p>
+<p>The browser solves a continuous transportation problem in three
+ordered stages. It first serves as much aggregate demand as possible.
+Holding that total fixed, it protects the least-served importer in
+proportional terms. Holding both priorities fixed to numerical
+tolerance, it chooses flows closest to the baseline. This document
+defines that calculation and explains the algorithms used in <a
+href="../solver.js">the solver</a>. <a
+href="03-sensitivity-and-interpretation.html">Sensitivity and
+interpretation</a> defines the quantities displayed around the
+solution.</p>
+<h2 id="what-is-being-modeled">1. What is being modeled</h2>
+<p>One solve concerns one commodity and one annual baseline. The shipped
+application has crude oil and LNG panels for 2021 and 2025. The data
+snapshot and scope are recorded in <a
+href="../data/energy-data.json">energy-data.json</a>.</p>
+<p>Crude volumes are physical crude barrels. LNG volumes are liquid LNG
+barrels. Every numerical quantity inside the solver is expressed in
+millions of the relevant barrels. The two products are solved
+separately. A liquid LNG barrel is a volume unit, not a barrel of oil
+equivalent, and the application does not add crude and LNG into one
+energy balance.</p>
+<p>An importer target is its measured bilateral import total in the
+selected panel. An exporter supply base is its measured exports to those
+modeled importers. Neither quantity is national consumption or global
+production. A country can appear in both roles, but the model treats its
+exporter and importer copies as separate nodes. It has no constraint
+that transfers an import received by a country into that country’s
+exports. Re-exports, domestic production, storage, and internal
+consumption therefore do not form an inferred physical balance.</p>
+<p>The map combines these two roles into one country symbol for
+readability. The optimization retains the role distinction.</p>
+<h2 id="notation">2. Notation</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math></td>
+<td>Active exporter roles in the selected panel</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math></td>
+<td>Modeled importer roles in the selected panel</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">B_{ij}</annotation></semantics></math></td>
+<td>Numerical reference flow from exporter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+to importer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">K_{ij}</annotation></semantics></math></td>
+<td>Indicator that the baseline pair has a usable observed quantity</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">S_i=\sum_j B_{ij}</annotation></semantics></math></td>
+<td>Exporter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>’s
+measured baseline supply to the panel</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>j</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">D_j=\sum_i B_{ij}</annotation></semantics></math></td>
+<td>Importer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>’s
+measured baseline import target</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>S</mi><mi>i</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>D</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">Y=\sum_i S_i=\sum_j D_j</annotation></semantics></math></td>
+<td>Total measured baseline volume</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>⊆</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">H\subseteq I</annotation></semantics></math></td>
+<td>Selected exporters in a supplier shock</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">q_i\in[0,1]</annotation></semantics></math></td>
+<td>Fraction of exporter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>’s
+baseline availability removed</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>∈</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">k\in I</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>⊆</mo><mi>J</mi></mrow><annotation encoding="application/x-tex">T\subseteq J</annotation></semantics></math></td>
+<td>Exporter and destinations selected for a corridor shock</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">q\in[0,1]</annotation></semantics></math></td>
+<td>Fraction of selected corridor capacity removed</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h\geq0</annotation></semantics></math></td>
+<td>Replacement supply allowance for exporters eligible for
+headroom</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">r\geq0</annotation></semantics></math></td>
+<td>Expansion allowance on unrestricted existing links</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math></td>
+<td>Admissible exporter-importer arcs</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\bar S_i</annotation></semantics></math></td>
+<td>Exporter capacity after the scenario is applied</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">U_{ij}</annotation></semantics></math></td>
+<td>Capacity of an admissible bilateral arc</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_{ij}\geq0</annotation></semantics></math></td>
+<td>Reallocated flow on an admissible arc</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>j</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">y_j=\sum_i x_{ij}</annotation></semantics></math></td>
+<td>Import volume served to importer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">F=\sum_{ij}x_{ij}</annotation></semantics></math></td>
+<td>Aggregate served volume</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>F</mi><mo>*</mo></msup><annotation encoding="application/x-tex">F^*</annotation></semantics></math></td>
+<td>Maximum aggregate served volume</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math></td>
+<td>Best minimum importer service fraction at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>F</mi><mo>*</mo></msup><annotation encoding="application/x-tex">F^*</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">C(x)=\sum_{ij}|x_{ij}-B_{ij}|</annotation></semantics></math></td>
+<td>Absolute departure from the numerical reference flows</td>
+</tr>
+</tbody>
+</table>
+<p>The asterisk denotes an optimized quantity. Volumes have units of
+million barrels. The parameters
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>i</mi></msub><annotation encoding="application/x-tex">q_i</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
+are fractions. For example, a displayed 25% route expansion means
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">r=0.25</annotation></semantics></math>.</p>
+<p>The website allows
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+from 0% to 50% and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+from 0% to 100%. The exported solver accepts nonnegative
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+up to 10, or 1,000%, to support external experiments. Those broader
+numerical limits are not statements about plausible physical spare
+capacity.</p>
+<h3 id="observed-zeros-and-numerical-zeros">Observed zeros and numerical
+zeros</h3>
+<p>The numerical matrix must contain finite, nonnegative values. Some
+zero entries correspond to known absence of recorded trade within the
+eligible reporting scope. Other zero entries stand in for pairs whose
+observed quantity is unknown. The separate mask
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+preserves this distinction.</p>
+<p>Existing-route mode admits only
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">B_{ij}&gt;0</annotation></semantics></math>.
+Complete-route mode may admit a pair with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>K</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">K_{ij}=0</annotation></semantics></math>.
+Such a pair is a hypothetical candidate whose observed baseline remains
+unknown. Its numerical reference is zero for the allocation objective. A
+positive allocation there is consequently penalized as a departure from
+the measured reference network, but it is not described as a measured
+increase from an observed zero. The matrix, tables, tooltips, and
+exports retain the distinction.</p>
+<p>The <a href="../pairs.js">country-pair module</a> controls whether a
+direct pair shock can be launched from the website. It requires distinct
+country identities, active source and buyer roles, and a known baseline
+quantity. A known-zero pair can be selected, but its direct baseline
+exposure is zero. An unknown pair cannot be assigned a measured direct
+exposure.</p>
+<h2 id="constructing-a-scenario">3. Constructing a scenario</h2>
+<h3 id="supplier-availability-cuts">3.1 Supplier availability cuts</h3>
+<p>A supplier shock removes a specified fraction of the selected
+exporter’s measured supply to the panel. Selected suppliers do not
+receive the replacement supply allowance. Every other exporter does:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>S</mi><mi>i</mi></msub><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>i</mi><mo>∈</mo><mi>H</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>S</mi><mi>i</mi></msub><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>i</mi><mo>∉</mo><mi>H</mi><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+\bar S_i=
+\begin{cases}
+(1-q_i)S_i, &amp; i\in H,\\
+(1+h)S_i, &amp; i\notin H.
+\end{cases}
+</annotation></semantics></math></p>
+<p>For a joint shock, each selected exporter may have its own cut. A 50%
+US cut and a 25% Qatar cut therefore impose two separate capacities. The
+main scenario solve retains those separate values.</p>
+<p>The direct volume removed before any reallocation is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>H</mi></mrow></munder><msub><mi>q</mi><mi>i</mi></msub><msub><mi>S</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A_{\mathrm{direct}}=\sum_{i\in H}q_iS_i.
+</annotation></semantics></math></p>
+<p>The corresponding proportional no-adjustment allocation is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>q</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">x_{ij}=(1-q_i)B_{ij}</annotation></semantics></math>
+for selected suppliers and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">x_{ij}=B_{ij}</annotation></semantics></math>
+for the others. It serves
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>−</mo><msub><mi>A</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">Y-A_{\mathrm{direct}}</annotation></semantics></math>
+and is feasible under the scenario assumptions. Optimization can improve
+on that allocation by reallocating available supply.</p>
+<p>Selection matters even at a zero cut. A selected exporter with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q_i=0</annotation></semantics></math>
+has capacity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math>,
+whereas an unselected exporter has capacity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>S</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">(1+h)S_i</annotation></semantics></math>.
+The selected exporter is being stressed, rather than being treated as a
+reserve supplier. Baseline service is still feasible at a zero cut.</p>
+<h3 id="bilateral-and-regional-corridor-cuts">3.2 Bilateral and regional
+corridor cuts</h3>
+<p>A corridor shock restricts exports from one source
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+to one or more destinations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>.
+It does not directly remove the exporter’s total availability. Every
+exporter, including
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>,
+receives supply headroom:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>S</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\bar S_i=(1+h)S_i.
+</annotation></semantics></math></p>
+<p>For every affected pair, the route capacity is replaced by</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>B</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>j</mi><mo>∈</mo><mi>T</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+U_{kj}=(1-q)B_{kj},\qquad j\in T.
+</annotation></semantics></math></p>
+<p>This replacement overrides the usual route capacity in both
+existing-route and complete-route mode. A full closure gives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">U_{kj}=0</annotation></semantics></math>.
+At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q=0</annotation></semantics></math>,
+the selected route has capacity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">B_{kj}</annotation></semantics></math>,
+not
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>B</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">(1+r)B_{kj}</annotation></semantics></math>.
+This convention makes the slider a reduction from the recorded baseline
+capacity of the selected corridor.</p>
+<p>The direct exposure is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mi>q</mi><munder><mo>∑</mo><mrow><mi>j</mi><mo>∈</mo><mi>T</mi></mrow></munder><msub><mi>B</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A_{\mathrm{direct}}=q\sum_{j\in T}B_{kj}.
+</annotation></semantics></math></p>
+<p>The exporter may redirect its remaining capacity to other
+destinations. Other exporters may replace part of the affected imports.
+A country-pair shock is the special case
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>j</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">T=\{j\}</annotation></semantics></math>.
+The regional preset uses the EU27 and UK destination identities present
+in the panel.</p>
+<p>The current solver accepts either supplier cuts or a corridor
+restriction in a single scenario. It rejects an input that combines the
+two. A simultaneous loss of national output and an embargo on one
+destination group requires an explicit extension to the capacity
+construction.</p>
+<h2 id="existing-routes-and-complete-candidates">4. Existing routes and
+complete candidates</h2>
+<h3 id="existing-route-mode">4.1 Existing-route mode</h3>
+<p>The admissible set is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>:</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>&gt;</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A_{\mathrm{existing}}=\{(i,j): B_{ij}&gt;0\}.
+</annotation></semantics></math></p>
+<p>An unrestricted arc receives capacity</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+U_{ij}=(1+r)B_{ij}.
+</annotation></semantics></math></p>
+<p>The row capacity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\bar S_i</annotation></semantics></math>
+still applies. Increasing every bilateral capacity by 25% does not
+create 25% additional supply. It only relaxes where existing supply may
+be sent.</p>
+<p>A source that serves several destinations must divide its available
+volume among them. The model captures competition for replacement supply
+through shared exporter capacities and competition for routes through
+the bilateral capacities.</p>
+<h3 id="complete-route-mode">4.2 Complete-route mode</h3>
+<p>The candidate set contains every exporter-importer combination with
+distinct country identities:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>A</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>I</mi><mo>×</mo><mi>J</mi><mo>:</mo><mo>code</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≠</mo><mo>code</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A_{\mathrm{complete}}=\{(i,j)\in I\times J:\operatorname{code}(i)\neq\operatorname{code}(j)\}.
+</annotation></semantics></math></p>
+<p>For an unrestricted arc, the implementation uses</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>U</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>S</mi><mi>i</mi></msub><mo>,</mo><msub><mi>D</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+U_{ij}=\min\{(1+h)S_i,D_j\}.
+</annotation></semantics></math></p>
+<p>This arc limit is redundant with the row and column limits because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo>≤</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>S</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\bar S_i\leq(1+h)S_i</annotation></semantics></math>
+in every supported scenario. Its purpose is to represent unrestricted
+bilateral access without introducing unnecessarily large numerical
+capacities. A selected corridor still receives the stricter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">(1-q)B_{ij}</annotation></semantics></math>
+cap.</p>
+<p>The parameter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+has no effect in complete-route mode. The same supply and import totals
+remain in place. Complete routes add possible destinations for available
+supply, not additional barrels.</p>
+<p>The complete-route calculation is an optimistic routing benchmark. It
+does not establish terminal compatibility, shipping feasibility,
+regulatory permission, contract availability, vessel capacity, or a
+willingness to trade. It also does not impute a missing observed
+baseline. Its question is whether the remaining volume could be
+allocated if bilateral access were as flexible as the candidate
+construction assumes.</p>
+<h3 id="why-complete-service-is-at-least-as-large">4.3 Why complete
+service is at least as large</h3>
+<p>For any existing-route solution, each bilateral flow is already
+bounded by the relevant exporter capacity and importer target. It is
+therefore feasible on the corresponding complete candidate arc. The
+corridor restrictions and self-pair exclusion are the same. Thus</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℱ</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub><mo>⊆</mo><msub><mi>ℱ</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\mathcal F_{\mathrm{existing}}\subseteq\mathcal F_{\mathrm{complete}},
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℱ</mi><annotation encoding="application/x-tex">\mathcal F</annotation></semantics></math>
+denotes the set of feasible allocations. It follows that</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>F</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">e</mi></mrow><mo>*</mo></msubsup><mo>≥</mo><msubsup><mi>F</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow><mo>*</mo></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F^*_{\mathrm{complete}}\geq F^*_{\mathrm{existing}}.
+</annotation></semantics></math></p>
+<p>This is a property of the model construction. It does not depend on a
+particular observed country ranking.</p>
+<h2 id="the-feasible-flow-set">5. The feasible flow set</h2>
+<p>For either route choice, feasible flows satisfy</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>U</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>A</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+0\leq x_{ij}\leq U_{ij},\qquad (i,j)\in A,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mi>j</mi><mo>:</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>A</mi></mrow></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>i</mi><mo>∈</mo><mi>I</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\sum_{j:(i,j)\in A}x_{ij}\leq\bar S_i,\qquad i\in I,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>A</mi></mrow></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≤</mo><msub><mi>D</mi><mi>j</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>j</mi><mo>∈</mo><mi>J</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sum_{i:(i,j)\in A}x_{ij}\leq D_j,\qquad j\in J.
+</annotation></semantics></math></p>
+<p>Exporter capacity can remain unused. Importers cannot receive more
+than their baseline target. No importer demand is increased to
+accommodate redirected exports.</p>
+<p>The demand caps are a substantive modeling choice. The model
+preserves the annual baseline as its service target. It does not
+estimate a new demand curve after a price shock, or allow one country’s
+imports to grow beyond baseline while another country’s imports fall. A
+historical comparison can show that growth, but the scenario
+optimization answers a different, fixed-target question.</p>
+<p>All flow variables are continuous. No indivisible ship, cargo,
+terminal-opening, or contract decision is represented. The three
+objectives can be solved using linear and network-flow methods without
+integer variables. Adding integer decisions would change the economic
+question and would require additional data.</p>
+<h2 id="stage-1-maximum-aggregate-service">6. Stage 1: maximum aggregate
+service</h2>
+<p>The first objective is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mo>*</mo></msup><mo>=</mo><munder><mo>max</mo><mrow><mi>x</mi><mo>∈</mo><mi>ℱ</mi></mrow></munder><munder><mo>∑</mo><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>A</mi></mrow></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F^*=\max_{x\in\mathcal F}\sum_{(i,j)\in A}x_{ij}.
+</annotation></semantics></math></p>
+<p>The network has a super-source
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>,
+one node for each exporter role, one node for each importer role, and a
+super-sink
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>:</p>
+<ul>
+<li>An arc
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>→</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">s\to i</annotation></semantics></math>
+has capacity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\bar S_i</annotation></semantics></math>.</li>
+<li>An arc
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>→</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i\to j</annotation></semantics></math>
+has capacity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">U_{ij}</annotation></semantics></math>.</li>
+<li>An arc
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>→</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">j\to t</annotation></semantics></math>
+has capacity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>j</mi></msub><annotation encoding="application/x-tex">D_j</annotation></semantics></math>.</li>
+</ul>
+<p>A feasible
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+flow is exactly a feasible transportation allocation. Its value is the
+aggregate import service. The implementation uses a level-graph
+augmenting-flow algorithm in <code>Dinic</code>, called by
+<code>maximumService</code>.</p>
+<h3 id="minimum-cut-interpretation">Minimum-cut interpretation</h3>
+<p>For any set of nodes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+containing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+and excluding
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+define its cut capacity by the capacities of arcs leaving
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>:</mo><mi>u</mi><mo>∈</mo><mi>W</mi><mo>,</mo><mspace width="0.222em"></mspace><mi>v</mi><mo>∉</mo><mi>W</mi></mrow></munder><msub><mi>c</mi><mrow><mi>u</mi><mi>v</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+C(W)=\sum_{(u,v):u\in W,\ v\notin W}c_{uv}.
+</annotation></semantics></math></p>
+<p>Every feasible flow must pass through that cut, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>≤</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>W</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F\leq C(W)</annotation></semantics></math>.
+After the augmenting algorithm has no residual path to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+the nodes still reachable from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+identify a cut whose capacity equals the computed flow value. The solver
+returns this cut as a certificate:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mo>*</mo></msup><mo>=</mo><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>W</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F^*=C(W^*).
+</annotation></semantics></math></p>
+<p>The returned cut identifies supplier, route, and buyer arcs. Supplier
+arcs point to available-volume restrictions. Route arcs point to
+bilateral access restrictions. Buyer arcs may simply reflect saturated
+import targets. A saturated route need not be the only obstacle, and
+several different minimum cuts may coexist. Reading one cut as a unique
+causal explanation would overstate what the certificate establishes.</p>
+<p>The website exports the cut in the scenario JSON. It is useful for
+diagnosing why an aggregate service result cannot be improved under the
+current capacities.</p>
+<h2 id="stage-2-protect-the-least-served-importer">7. Stage 2: protect
+the least-served importer</h2>
+<p>Maximum aggregate service usually leaves many possible country
+allocations. The second stage chooses the largest common service
+fraction:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>α</mi><mo>*</mo></msup><mo>=</mo><munder><mo>max</mo><mrow><mi>x</mi><mo>,</mo><mi>α</mi></mrow></munder><mi>α</mi></mrow><annotation encoding="application/x-tex">
+\alpha^*=\max_{x,\alpha}\alpha
+</annotation></semantics></math></p>
+<p>subject to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>∈</mo><mi>ℱ</mi></mrow><annotation encoding="application/x-tex">x\in\mathcal F</annotation></semantics></math>
+and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msup><mi>F</mi><mo>*</mo></msup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\sum_{ij}x_{ij}=F^*,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≥</mo><mi>α</mi><msub><mi>D</mi><mi>j</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>j</mi><mo>∈</mo><mi>J</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">
+\sum_i x_{ij}\geq\alpha D_j,\qquad j\in J,
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>α</mi><mo>≤</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+0\leq\alpha\leq1.
+</annotation></semantics></math></p>
+<p>This rule compares importers proportionally. A country with a target
+of 100 and a country with a target of 10 both receive a floor of 80%
+when
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.8</mn></mrow><annotation encoding="application/x-tex">\alpha=0.8</annotation></semantics></math>.
+Their guaranteed volumes are 80 and 8.</p>
+<p>The rule maximizes the worst service fraction. It does not require
+every importer to have the same fraction, and it is not a full leximin
+ordering of all importer fractions. Once the worst achievable fraction
+is fixed, the third stage selects among the remaining feasible
+allocations using proximity to the baseline.</p>
+<p>The aggregate service objective has strict priority. The solver does
+not deliberately reduce total service to obtain a more equal
+distribution.</p>
+<h3 id="feasibility-search">Feasibility search</h3>
+<p>For a proposed
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>,
+the importer-to-sink arc is given lower bound
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><msub><mi>D</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\alpha D_j</annotation></semantics></math>
+and upper bound
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>j</mi></msub><annotation encoding="application/x-tex">D_j</annotation></semantics></math>.
+A fixed return flow of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>F</mi><mo>*</mo></msup><annotation encoding="application/x-tex">F^*</annotation></semantics></math>
+from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+turns the problem into a circulation with lower bounds.</p>
+<p>The implementation eliminates lower bounds, records the induced node
+balances, introduces a super-source and super-sink for those balances,
+and tests whether all required balancing flow can be sent. Feasibility
+is monotone in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>:
+if a fraction is feasible, every smaller fraction is feasible.</p>
+<p><code>bestFairness</code> therefore searches the interval</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>α</mi><mo>≤</mo><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><msup><mi>F</mi><mo>*</mo></msup><mi>/</mi><mi>Y</mi><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+0\leq\alpha\leq\min\{1,F^*/Y\}.
+</annotation></semantics></math></p>
+<p>It first tests the upper bound. Otherwise, it uses at most 43
+bisection iterations and stops when the search interval is at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><annotation encoding="application/x-tex">10^{-12}</annotation></semantics></math>.
+This avoids introducing a general linear-programming dependency into the
+browser.</p>
+<h2 id="stage-3-minimum-absolute-flow-change">8. Stage 3: minimum
+absolute flow change</h2>
+<p>With aggregate service and the proportional floor fixed, the final
+objective is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>min</mo><mrow><mi>x</mi><mo>∈</mo><mi>ℱ</mi></mrow></munder><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">
+\min_{x\in\mathcal F}\sum_{ij}|x_{ij}-B_{ij}|
+</annotation></semantics></math></p>
+<p>subject to</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msup><mi>F</mi><mo>*</mo></msup><mo>,</mo><mspace width="2.0em"></mspace><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≥</mo><mo>max</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><msup><mi>α</mi><mo>*</mo></msup><mo>−</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><mo stretchy="false" form="postfix">}</mo><msub><mi>D</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sum_{ij}x_{ij}=F^*,\qquad
+\sum_i x_{ij}\geq\max\{0,\alpha^*-10^{-9}\}D_j.
+</annotation></semantics></math></p>
+<p>The small relaxation of the fraction is explicit in the
+implementation. It prevents roundoff in the feasibility search from
+making the final minimum-cost problem numerically infeasible. It is a
+numerical tolerance, not a policy weight.</p>
+<p>The objective prefers retaining the measured bilateral pattern when
+throughput and the worst service fraction permit it. It has no distance,
+price, emissions, preference, or transport-cost interpretation. An
+unweighted change of one million barrels contributes the same objective
+amount on every link.</p>
+<h3 id="piecewise-linear-cost-construction">Piecewise-linear cost
+construction</h3>
+<p>For a given route, the derivative of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>x</mi><mo>−</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|x-B_{ij}|</annotation></semantics></math>
+is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>
+below
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">B_{ij}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math>
+above it. The solver replaces the route by up to two parallel arcs:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Segment</th>
+<th>Capacity</th>
+<th>Unit cost</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Baseline segment</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>min</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><msub><mi>U</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\min\{B_{ij},U_{ij}\}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>Additional segment</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><msub><mi>U</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\max\{0,U_{ij}-B_{ij}\}</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>The total segment cost equals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>−</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">|x_{ij}-B_{ij}|-B_{ij}</annotation></semantics></math>.
+Since
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">\sum_{ij}B_{ij}=Y</annotation></semantics></math>
+is constant, minimizing segment cost is equivalent to minimizing
+absolute change.</p>
+<p>The same lower-bound circulation reduction enforces throughput and
+importer floors. <code>MinCostFlow</code> then sends the required
+balancing flow using shortest residual paths. Residual reverse arcs
+allow earlier decisions to be revised when a later augmentation finds a
+better allocation. The initial forward network is acyclic, so its
+negative baseline-segment costs do not form an initial negative-cost
+cycle.</p>
+<h3 id="a-useful-accounting-identity">A useful accounting identity</h3>
+<p>Let</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mo>+</mo></msup><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><mo>max</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mspace width="2.0em"></mspace><msup><mi>R</mi><mo>−</mo></msup><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><mo>max</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R^+=\sum_{ij}\max\{x_{ij}-B_{ij},0\},\qquad
+R^-=\sum_{ij}\max\{B_{ij}-x_{ij},0\}.
+</annotation></semantics></math></p>
+<p>Because the baseline total is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+and the final total is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>F</mi><mo>*</mo></msup><annotation encoding="application/x-tex">F^*</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mo>−</mo></msup><mo>−</mo><msup><mi>R</mi><mo>+</mo></msup><mo>=</mo><mi>Y</mi><mo>−</mo><msup><mi>F</mi><mo>*</mo></msup><mo>=</mo><mi>L</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R^- - R^+=Y-F^*=L.
+</annotation></semantics></math></p>
+<p>Hence</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>R</mi><mo>+</mo></msup><mo>+</mo><msup><mi>R</mi><mo>−</mo></msup><mo>=</mo><mi>L</mi><mo>+</mo><mn>2</mn><msup><mi>R</mi><mo>+</mo></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+C(x)=R^++R^-=L+2R^+.
+</annotation></semantics></math></p>
+<p>At fixed aggregate loss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>,
+minimizing absolute flow change is equivalent to minimizing gross
+additions above the numerical baseline. This explains why the third
+stage avoids unnecessary rerouting while retaining the first two
+priorities.</p>
+<p>The identity concerns numerical reference values. If complete
+candidates include unknown observed baselines,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mo>+</mo></msup><annotation encoding="application/x-tex">R^+</annotation></semantics></math>
+on those candidates measures modeled additions relative to the reference
+network, not an observed trade increase.</p>
+<h3 id="remaining-ties">Remaining ties</h3>
+<p>The third stage does not guarantee a unique matrix
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>.
+Several allocations may have the same total service, the same best
+minimum service fraction, and the same absolute change. Another correct
+implementation may return different bilateral flows while agreeing on
+those objective values.</p>
+<p>The returned matrix is one selected optimal allocation. Its
+individual links should not be treated as uniquely predicted trades. The
+distinction is especially relevant when complete candidates create many
+equivalent substitution paths.</p>
+<h2 id="country-allocation-ranges">9. Country allocation ranges</h2>
+<p>The website also calculates the range of service that each importer
+could receive while preserving maximum aggregate service. These ranges
+are computed before the fairness and minimum-change choices.</p>
+<p>Define the maximum-service face</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>ℱ</mi><mo>*</mo></msup><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mi>x</mi><mo>∈</mo><mi>ℱ</mi><mo>:</mo><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msup><mi>F</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathcal F^*=\left\{x\in\mathcal F:\sum_{ij}x_{ij}=F^*\right\}.
+</annotation></semantics></math></p>
+<p>For importer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+the quantities of interest are</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>j</mi><mo>min</mo></msubsup><mo>=</mo><munder><mo>min</mo><mrow><mi>x</mi><mo>∈</mo><msup><mi>ℱ</mi><mo>*</mo></msup></mrow></munder><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>y</mi><mi>j</mi><mo>max</mo></msubsup><mo>=</mo><munder><mo>max</mo><mrow><mi>x</mi><mo>∈</mo><msup><mi>ℱ</mi><mo>*</mo></msup></mrow></munder><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y_j^{\min}=\min_{x\in\mathcal F^*}\sum_i x_{ij},\qquad
+y_j^{\max}=\max_{x\in\mathcal F^*}\sum_i x_{ij}.
+</annotation></semantics></math></p>
+<p>The implementation uses the transportation structure to obtain these
+bounds without solving two generic programs per importer.</p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>F</mi><mrow><mi>−</mi><mi>j</mi></mrow><mo>*</mo></msubsup><annotation encoding="application/x-tex">F^*_{-j}</annotation></semantics></math>
+be the maximum flow when importer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>’s
+sink capacity is set to zero. Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>j</mi><mo>min</mo></msubsup><mo>=</mo><mo>max</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><msup><mi>F</mi><mo>*</mo></msup><mo>−</mo><msubsup><mi>F</mi><mrow><mi>−</mi><mi>j</mi></mrow><mo>*</mo></msubsup><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y_j^{\min}=\max\{0,F^*-F^*_{-j}\}.
+</annotation></semantics></math></p>
+<p>The lower bound follows because all other importers together can
+receive at most
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>F</mi><mrow><mi>−</mi><mi>j</mi></mrow><mo>*</mo></msubsup><annotation encoding="application/x-tex">F^*_{-j}</annotation></semantics></math>.
+It is attainable: a maximum flow to the other importers can be extended,
+after restoring
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+to a maximum total flow without reducing their aggregate terminal
+service.</p>
+<p>For the upper endpoint, the most that can be sent to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+alone is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>y</mi><mi>j</mi><mo>max</mo></msubsup><mo>=</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">{</mo><msub><mi>D</mi><mi>j</mi></msub><mo>,</mo><msup><mi>F</mi><mo>*</mo></msup><mo>,</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>:</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>A</mi></mrow></munder><mo>min</mo><mo stretchy="false" form="prefix">{</mo><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo>,</mo><msub><mi>U</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false" form="postfix">}</mo><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y_j^{\max}=\min\left\{D_j,F^*,\sum_{i:(i,j)\in A}\min\{\bar S_i,U_{ij}\}\right\}.
+</annotation></semantics></math></p>
+<p>Each exporter is bounded by its own capacity and its arc to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>.
+A feasible flow serving that standalone maximum can be augmented to a
+maximum total flow while retaining the flow already entering
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>’s
+terminal arc. This establishes attainability on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>ℱ</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\mathcal F^*</annotation></semantics></math>.</p>
+<p>The displayed shortfall interval reverses the service endpoints:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">[</mo><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><msubsup><mi>y</mi><mi>j</mi><mo>max</mo></msubsup><msub><mi>D</mi><mi>j</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mfrac><msubsup><mi>y</mi><mi>j</mi><mo>min</mo></msubsup><msub><mi>D</mi><mi>j</mi></msub></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\left[100\left(1-\frac{y_j^{\max}}{D_j}\right),
+100\left(1-\frac{y_j^{\min}}{D_j}\right)\right].
+</annotation></semantics></math></p>
+<p>Each interval is a separate country calculation. The favorable
+endpoint for every country need not be attainable in one common
+allocation. These are structural allocation bounds. They are neither
+statistical confidence intervals nor bounds conditional on retaining the
+stage-2 fairness rule.</p>
+<h2 id="numerical-tolerances-and-returned-diagnostics">10. Numerical
+tolerances and returned diagnostics</h2>
+<p>The algorithm uses double-precision arithmetic. The scale-dependent
+residual tolerance is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mo>max</mo><mo stretchy="false" form="prefix">{</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><mo>,</mo><mi>Y</mi><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>14</mn></mrow></msup><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+\varepsilon=\max\{10^{-12},Y\times10^{-14}\}
+</annotation></semantics></math></p>
+<p>in million barrels. Residual arcs below that threshold are treated as
+exhausted.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Calculation</th>
+<th>Implemented tolerance or guard</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Snap near-full service to baseline</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>F</mi><mo>−</mo><mi>Y</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mi>Y</mi><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup></mrow><annotation encoding="application/x-tex">|F-Y|&lt;Y\times10^{-12}</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>Flow-cut agreement</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mo stretchy="false" form="prefix">{</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><mo>,</mo><mi>Y</mi><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\max\{10^{-6},Y\times10^{-9}\}</annotation></semantics></math>
+million barrels</td>
+</tr>
+<tr class="odd">
+<td>Lower-bound feasibility</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mo stretchy="false" form="prefix">{</mo><mn>20</mn><mi>ε</mi><mo>,</mo><mi>Y</mi><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\max\{20\varepsilon,Y\times10^{-12}\}</annotation></semantics></math>
+million barrels</td>
+</tr>
+<tr class="even">
+<td>Fairness search</td>
+<td>At most 43 iterations, interval no wider than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup><annotation encoding="application/x-tex">10^{-12}</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>Fairness floor in final allocation</td>
+<td>Relaxation of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><annotation encoding="application/x-tex">10^{-9}</annotation></semantics></math>
+in the service fraction</td>
+</tr>
+<tr class="even">
+<td>Final constraint and throughput acceptance</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mo stretchy="false" form="prefix">{</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><mo>,</mo><mi>Y</mi><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\max\{10^{-6},Y\times10^{-9}\}</annotation></semantics></math>
+million barrels</td>
+</tr>
+<tr class="odd">
+<td>Shortest-path relaxation comparison</td>
+<td>Improvement greater than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup><annotation encoding="application/x-tex">10^{-10}</annotation></semantics></math>
+in path cost</td>
+</tr>
+<tr class="even">
+<td>Path-search guard</td>
+<td>Fewer than 1,000,000 queued entries per shortest-path search</td>
+</tr>
+<tr class="odd">
+<td>Augmentation guard</td>
+<td>Fewer than 100,000 augmentations</td>
+</tr>
+</tbody>
+</table>
+<p>One millionth of a million barrels is one barrel. The volume
+acceptance tolerance therefore has a one-barrel floor and can be larger
+for a large panel. It is an algorithmic acceptance threshold, not a
+measurement-accuracy claim. UN Comtrade quantity quality and conversion
+assumptions are separate issues.</p>
+<p>The final allocation is checked against route bounds, exporter
+capacities, importer targets, importer floors, and its required
+aggregate throughput. The scenario output includes the maximum
+constraint violation and fairness relaxation. An infeasible or
+nonconvergent calculation raises an error rather than returning an
+apparently successful allocation.</p>
+<p>The reported worst-buyer loss uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>α</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">100(1-\alpha^*)</annotation></semantics></math>.
+Individual displayed shortfalls come from the final allocation, which
+allows the stated fractional relaxation. Their maximum can differ by a
+very small numerical amount.</p>
+<h2 id="execution-and-performance">11. Execution and performance</h2>
+<p>The principal calculation runs in <a href="../worker.js">a Web
+Worker</a>, so solving does not block the browser’s main interface
+thread. The worker exposes five operations: scenario allocation,
+severity curve, headroom grid, supplier ranking, and country
+envelopes.</p>
+<p>The solver caches normalized panel totals in a <code>WeakMap</code>.
+The worker caches up to 60 results, keyed by operation, product, year,
+options, and operation settings. This cache is appropriate for the
+application’s immutable bundled panels. An external caller that replaces
+a matrix without changing its product and year should clear or replace
+the worker rather than expecting the cache key to detect changed
+data.</p>
+<p>The expensive fairness and minimum-change stages are needed for the
+selected scenario’s country and route allocation. The grid, supplier
+rankings, and most sensitivity calculations require aggregate service
+only and therefore call the primary maximum-flow calculation. A
+single-source severity curve uses the exact hinge formula derived in <a
+href="03-sensitivity-and-interpretation.html">the sensitivity
+document</a>.</p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>I</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">m=|I|</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>J</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">n=|J|</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>A</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">e=|A|</annotation></semantics></math>,
+the primary network has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>+</mo><mi>n</mi><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">m+n+2</annotation></semantics></math>
+nodes and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>+</mo><mi>n</mi><mo>+</mo><mi>e</mi></mrow><annotation encoding="application/x-tex">m+n+e</annotation></semantics></math>
+forward arcs, plus their residual reverses. Existing-route construction
+keeps the optimization sparse. Complete-route construction can contain
+up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">mn</annotation></semantics></math>
+candidate arcs before self-pair exclusions. The problem size grows with
+the measured source and buyer roles, rather than with the full
+country-directory square when most identities are outside the selected
+panel.</p>
+<p>The interface gives each request an identifier and checks the current
+scenario version before displaying a result. A result for earlier slider
+values cannot replace the current calculation. The full pair directory
+and graphical display filters are separate from the optimization.
+Displaying only the largest 60 changes does not solve a 60-link
+approximation.</p>
+<h2 id="what-this-model-establishes">12. What this model
+establishes</h2>
+<p>For its supplied annual panel and capacities, the model establishes a
+feasible aggregate service limit, one allocation respecting the stated
+priorities, and sensitivity to specified changes in those capacities.
+The maximum-flow cut and the final constraint checks support that
+computational claim.</p>
+<p>The model does not establish how countries would bargain, how prices
+would clear, how inventories would be drawn down, or which cargoes would
+arrive at a particular port. It has no timing, voyage, quality,
+liquefaction, regasification, pipeline, or storage constraints.
+Replacement supply and route expansion are scenario assumptions rather
+than estimated physical capacities.</p>
+<p>A historical disruption can motivate a scenario or help assess an
+expanded model. Matching an observed episode after adjusting assumptions
+is calibration. Demonstrating predictive performance requires a separate
+evaluation with targets, observations, and parameters kept distinct. The
+browser demonstration should be read as a transparent capacity stress
+test throughout that evaluation.</p>
+<h2 id="implementation-map">Implementation map</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mathematical object</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Panel totals and residual scale</td>
+<td><code>normalisePanel</code> in <a
+href="../solver.js">solver.js</a></td>
+</tr>
+<tr class="even">
+<td>Scenario capacities and admissible arcs</td>
+<td><code>buildProblem</code> in <a
+href="../solver.js">solver.js</a></td>
+</tr>
+<tr class="odd">
+<td>Maximum service and cut</td>
+<td><code>maximumService</code> and <code>Dinic</code></td>
+</tr>
+<tr class="even">
+<td>Best minimum service fraction</td>
+<td><code>bestFairness</code> and <code>fairFeasible</code></td>
+</tr>
+<tr class="odd">
+<td>Minimum absolute change</td>
+<td><code>minimumChangeAllocation</code> and
+<code>MinCostFlow</code></td>
+</tr>
+<tr class="even">
+<td>Selected scenario output</td>
+<td><code>solveScenario</code></td>
+</tr>
+<tr class="odd">
+<td>Separate importer extrema</td>
+<td><code>countryEnvelopes</code></td>
+</tr>
+<tr class="even">
+<td>Coverage and direct-pair eligibility</td>
+<td><a href="../pairs.js">pairs.js</a></td>
+</tr>
+<tr class="odd">
+<td>Background operations and result cache</td>
+<td><a href="../worker.js">worker.js</a></td>
+</tr>
+<tr class="even">
+<td>Controls, visualizations, and exports</td>
+<td><a href="../app.js">app.js</a></td>
+</tr>
+</tbody>
+</table></main><footer><a href="https://github.com/stone-technologies/maritime_shock">Source on GitHub</a> · Saved snapshot: 24 November 2026</footer></body></html>

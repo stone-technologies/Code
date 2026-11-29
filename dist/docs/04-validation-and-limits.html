@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Validation,
+error measures, and limits of
+interpretation | Energy Flow Observatory</title><link rel="stylesheet" href="documents.css"><link rel="icon" href="../favicon.svg" type="image/svg+xml"></head>
+<body><header><a href="../index.html">Energy Flow Observatory</a><div><a href="index.html">Model documents</a> &nbsp; / &nbsp; <a href="04-validation-and-limits.pdf">Download PDF</a></div></header><main><h1
+id="validation-error-measures-and-limits-of-interpretation">Validation,
+error measures, and limits of interpretation</h1>
+<p>The Observatory answers a conditional question: how much of a
+measured import target can a network serve after specified capacity
+restrictions? The model can be evaluated at several levels, and each
+requires different evidence. A correct solution of the optimization
+problem is necessary. It does not, by itself, establish that the
+capacity assumptions predict an actual crisis.</p>
+<h2 id="three-kinds-of-evidence">1. Three kinds of evidence</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question</th>
+<th>Appropriate comparison</th>
+<th>What a positive result establishes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Is the implementation numerically correct?</td>
+<td>Feasibility, max-flow/min-cut equality, and independent
+optimization</td>
+<td>The code solves the stated mathematical problem to the specified
+tolerance</td>
+</tr>
+<tr class="even">
+<td>Does a model forecast trade accurately?</td>
+<td>Predictions formed from an earlier information set against held-out
+observations</td>
+<td>Predictive performance for the defined sample, horizon, and data
+vintage</td>
+</tr>
+<tr class="odd">
+<td>Would following a different allocation policy have improved
+outcomes?</td>
+<td>A causal design or a structural counterfactual with defensible
+behavioral assumptions</td>
+<td>A policy effect conditional on identification and model
+assumptions</td>
+</tr>
+</tbody>
+</table>
+<p>The browser demo primarily belongs to the first category. Its
+historical view describes recorded changes. It does not fit the scenario
+parameters to those changes and does not expose a forecasting or
+causal-estimation routine.</p>
+<h2 id="numerical-quantities-to-check">2. Numerical quantities to
+check</h2>
+<p>Use the notation in the <a href="01-model-and-algorithms.html">model
+specification</a>. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">x_{ij}</annotation></semantics></math>
+be the reported allocation,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>s</mi><mi>i</mi></msub><annotation encoding="application/x-tex">s_i</annotation></semantics></math>
+the post-shock supply capacity,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">u_{ij}</annotation></semantics></math>
+the route capacity, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>j</mi></msub><annotation encoding="application/x-tex">D_j</annotation></semantics></math>
+the baseline import target. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>F</mi><mo>*</mo></msup><annotation encoding="application/x-tex">F^*</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math>
+be the first two optimal objective values.</p>
+<h3 id="feasibility-residual">Feasibility residual</h3>
+<p>An absolute feasibility residual in million barrels is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">f</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi></mrow></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">{</mo><munder><mo>max</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo></msub><mo>,</mo><munder><mo>max</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>u</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo></msub><mo>,</mo><munder><mo>max</mo><mi>i</mi></munder><msub><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo></msub><mo>,</mo><munder><mo>max</mo><mi>j</mi></munder><msub><mrow><mo stretchy="true" form="prefix">(</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>D</mi><mi>j</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo></msub><mo stretchy="true" form="postfix">}</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+r_{\mathrm{feas}}
+=\max\left\{
+\max_{ij}(-x_{ij})_+,
+\max_{ij}(x_{ij}-u_{ij})_+,
+\max_i\left(\sum_jx_{ij}-s_i\right)_+,
+\max_j\left(\sum_ix_{ij}-D_j\right)_+
+\right\},
+</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(z)_+=\max(z,0)</annotation></semantics></math>.
+A corresponding relative residual divides by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(1,Y)</annotation></semantics></math>,
+where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>D</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">Y=\sum_jD_j</annotation></semantics></math>.
+Reporting both prevents a tiny relative error on a large panel from
+obscuring its absolute scale.</p>
+<p>The chosen final allocation must also preserve the maximum
+service,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mi>F</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msup><mi>F</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo></mrow><annotation encoding="application/x-tex">
+r_F=\left|\sum_{ij}x_{ij}-F^*\right|,
+</annotation></semantics></math></p>
+<p>and satisfy the permitted fairness floor. The implementation relaxes
+the optimum minimum service fraction by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><annotation encoding="application/x-tex">10^{-9}</annotation></semantics></math>
+before the final minimum-change problem. The correct numerical
+comparison uses that relaxation, rather than requiring equality to every
+last printed digit.</p>
+<h3 id="flow-cut-gap">Flow-cut gap</h3>
+<p>For a source-to-sink cut
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>cap</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\operatorname{cap}(C)</annotation></semantics></math>
+be the sum of the capacities on its forward crossing arcs. The
+maximum-flow calculation supplies a residual-network cut. Its
+certificate is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><msup><mi>F</mi><mo>*</mo></msup><mo>−</mo><mo>cap</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>C</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+r_{\mathrm{cut}}=\left|F^*-\operatorname{cap}(C)\right|.
+</annotation></semantics></math></p>
+<p>Feasibility and a matching cut capacity certify the first objective
+up to numerical tolerance. They do not certify the fairness and
+minimum-change priorities. Those require separate checks.</p>
+<h3 id="agreement-with-an-independent-solver">Agreement with an
+independent solver</h3>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>F</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">F_{\mathrm{ref}}</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>α</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">\alpha_{\mathrm{ref}}</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><annotation encoding="application/x-tex">L_{\mathrm{ref}}</annotation></semantics></math>
+be independently solved objective values, with</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+L(x)=\sum_{ij}|x_{ij}-B_{ij}|.
+</annotation></semantics></math></p>
+<p>Compare</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msup><mi>F</mi><mo>*</mo></msup><mo>−</mo><msub><mi>F</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><msup><mi>α</mi><mo>*</mo></msup><mo>−</mo><msub><mi>α</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msub><mi>L</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">f</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+|F^*-F_{\mathrm{ref}}|,
+\qquad
+|\alpha^*-\alpha_{\mathrm{ref}}|,
+\qquad
+|L(x)-L_{\mathrm{ref}}|.
+</annotation></semantics></math></p>
+<p>The third comparison should impose the same total-service constraint
+and fairness relaxation as the browser calculation. Otherwise the
+solvers are solving slightly different final-stage problems.</p>
+<p>Two optimal allocations can have identical objective values and
+different individual edges. That is not necessarily an error. The model
+can have multiple optimal solutions, and its three priorities do not
+uniquely select every route. A review should compare feasibility,
+ordered objective values, country envelopes, and economically relevant
+aggregates before treating an elementwise difference as a failure.</p>
+<h2 id="structural-properties-that-a-release-should-preserve">3.
+Structural properties that a release should preserve</h2>
+<p>These properties follow from the optimization model and provide
+useful checks across different scenario inputs.</p>
+<p><strong>No-disruption feasibility.</strong> With nonnegative headroom
+and zero selected cut, the baseline is feasible. A corridor at zero cut
+is capped at its baseline quantity, which still permits the baseline.
+Maximum service should therefore equal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+within numerical tolerance.</p>
+<p><strong>Severity monotonicity.</strong> Holding every other input
+fixed, increasing a supply or corridor cut weakens capacities. Maximum
+service cannot increase and aggregate loss cannot decrease.</p>
+<p><strong>Capacity monotonicity.</strong> Holding the shock fixed,
+increasing replacement supply or ordinary route headroom cannot reduce
+maximum service. In complete-route mode, ordinary link expansion is not
+used, so changing that parameter should leave the model unchanged.</p>
+<p><strong>Complete-route dominance.</strong> Complete candidates admit
+at least every feasible allocation on existing routes under the same
+supply, demand, and selected-corridor restrictions. The finite candidate
+bound is no smaller than a feasible flow can require after accounting
+for its exporter and importer capacities. Complete support therefore
+cannot produce a greater aggregate shortfall than existing support,
+apart from numerical tolerance.</p>
+<p><strong>Full-closure feasibility.</strong> A fully closed route must
+carry zero modeled flow. A fully removed supplier must have zero total
+outgoing allocation.</p>
+<p><strong>Unknown-state preservation.</strong> An unavailable observed
+quantity should remain unavailable in observed-baseline and
+observed-change exports. A numerical reference of zero used for
+optimization must not change its observation label.</p>
+<p><strong>Display invariance.</strong> Map filters, the number of drawn
+edges, sorting, pagination, and zoom must not change any objective or
+exported full-network quantity.</p>
+<p><strong>Fresh-result integrity.</strong> Changing a scenario
+invalidates its old allocation. The interface must not label or export
+an earlier allocation as the result for new settings while an
+asynchronous solve is pending.</p>
+<p>These are model and interface properties. Passing them establishes
+internal consistency under the saved data and inputs, not a probability
+that a historical outcome will fall within a particular range.</p>
+<h2 id="reproducing-the-numerical-review">4. Reproducing the numerical
+review</h2>
+<p>The review scripts compare the released browser implementation with
+an independent linear-programming formulation using the saved panels.
+The browser implementation is in <a
+href="../solver.js"><code>solver.js</code></a>. The independent
+formulation is in <a
+href="reproduction/scripts/validate_reference.py"><code>validate_reference.py</code></a>,
+with browser cases exported by <a
+href="reproduction/scripts/export_cases.mjs"><code>export_cases.mjs</code></a>.</p>
+<p>Install the separate review dependencies from <a
+href="reproduction/requirements-validation.txt"><code>requirements-validation.txt</code></a>.
+They are needed for the numerical review, not for running the website.
+The machine-readable result is <a
+href="reproduction/review/validation-results.json"><code>review/validation-results.json</code></a>.
+Keep that result with the exact source revision and input data when
+comparing releases.</p>
+<p>From the repository root, with Python and Node.js installed, run:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> pip install <span class="at">-r</span> requirements-validation.txt</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/validate_reference.py</span></code></pre></div>
+<p>The Python script invokes the Node.js exporter, constructs sparse
+linear programs without importing the browser’s capacity-building
+function, and solves them with SciPy’s HiGHS interface. The report
+records the data and solver file hashes, software versions, tolerances,
+individual cases, and discrepancies.</p>
+<h3 id="results-for-this-release">Results for this release</h3>
+<p>The numerical comparison includes 21 three-stage allocations: 17
+cases using the saved country panels and four seeded small networks. It
+includes supplier cuts, a joint supplier cut, regional and bilateral
+restrictions, a known-zero corridor, complete candidates, and total
+supply loss. The review also compares 23 country-envelope calculations,
+50 severity/support points, and eight paired route-support cases.</p>
+<table>
+<colgroup>
+<col style="width: 42%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity compared</th>
+<th style="text-align: right;">Largest absolute discrepancy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Maximum service</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.46</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>11</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.46\times10^{-11}</annotation></semantics></math>
+million barrels</td>
+</tr>
+<tr class="even">
+<td>Optimal minimum service fraction</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.66</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.66\times10^{-9}</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>Minimum absolute flow change</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2.99</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2.99\times10^{-8}</annotation></semantics></math>
+million barrels</td>
+</tr>
+<tr class="even">
+<td>Primal feasibility and ordered-objective residual</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.79</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1.79\times10^{-9}</annotation></semantics></math>
+million barrels</td>
+</tr>
+<tr class="odd">
+<td>Flow-cut certificate</td>
+<td
+style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9.10</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>12</mn></mrow></msup></mrow><annotation encoding="application/x-tex">9.10\times10^{-12}</annotation></semantics></math>
+million barrels</td>
+</tr>
+</tbody>
+</table>
+<p>For scale, the maximum-service discrepancy is about 0.0000146 barrels
+and the absolute-flow-change discrepancy is about 0.0299 barrels. The
+volume comparisons use a tolerance of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>max</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>6</mn></mrow></msup><mo>,</mo><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><mi>Y</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\max(10^{-6},2\times10^{-9}Y)</annotation></semantics></math>
+million barrels, the fairness comparison uses
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup></mrow><annotation encoding="application/x-tex">2\times10^{-8}</annotation></semantics></math>,
+and the final absolute-change comparison uses ten times the volume
+tolerance. These are acceptance tolerances. The observed discrepancies
+in the table are substantially smaller.</p>
+<p>The recorded environment used Python 3.12.14, NumPy 2.3.5, SciPy
+1.17.0, and Node.js 24.22.3. The cases passed under those settings. This
+is a reproducible check of numerical correspondence on the included
+cases. It is not an exhaustive proof for every possible input, and it
+does not measure historical predictive accuracy.</p>
+<p>The saved <code>reference</code> section of the browser dataset
+provides additional comparison values. Agreement with those values is a
+regression check against a prior computation. Independent formulations
+are stronger evidence because they do not merely repeat the same
+implementation.</p>
+<h2 id="define-prediction-errors-before-reporting-goodness-of-fit">5.
+Define prediction errors before reporting goodness of fit</h2>
+<p>No forecast error below is a live output of the scenario monitor.
+These definitions specify how a separate historical predictive study
+should be reported.</p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒯</mi><annotation encoding="application/x-tex">\mathcal T</annotation></semantics></math>
+be a declared set of comparable evaluation cells. A cell might be an
+exporter-importer-year or an importer-month. For each
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>∈</mo><mi>𝒯</mi></mrow><annotation encoding="application/x-tex">k\in\mathcal T</annotation></semantics></math>,
+let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>k</mi></msub><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_k\geq0</annotation></semantics></math>
+be the observed quantity,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><annotation encoding="application/x-tex">\widehat y_k</annotation></semantics></math>
+the prediction made without access to that target, and</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mi>k</mi></msub><mo>=</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mi>k</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>n</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>𝒯</mi><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+e_k=\widehat y_k-y_k,
+\qquad n=|\mathcal T|.
+</annotation></semantics></math></p>
+<p>Positive error means overprediction. All models must use the same
+evaluation cells when their scores are compared.</p>
+<h3 id="mean-absolute-error">Mean absolute error</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>MAE</mo><mo>=</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>𝒯</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>e</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{MAE}=\frac{1}{n}\sum_{k\in\mathcal T}|e_k|.
+</annotation></semantics></math></p>
+<p>MAE is the average absolute volume error per evaluation cell. It has
+the same unit as the target. Its magnitude depends on whether the cell
+is a country-month or a bilateral annual flow.</p>
+<h3 id="root-mean-squared-error">Root mean squared error</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>RMSE</mo><mo>=</mo><msqrt><mrow><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>𝒯</mi></mrow></munder><msubsup><mi>e</mi><mi>k</mi><mn>2</mn></msubsup></mrow></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{RMSE}
+=\sqrt{\frac{1}{n}\sum_{k\in\mathcal T}e_k^2}.
+</annotation></semantics></math></p>
+<p>RMSE also has volume units. Squaring makes it more sensitive than MAE
+to large misses. Reporting both helps distinguish a broad improvement
+from a few large failures.</p>
+<h3 id="weighted-absolute-percentage-error">Weighted absolute percentage
+error</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>WAPE</mo><mo>=</mo><mn>100</mn><mfrac><mrow><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>𝒯</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>e</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><mrow><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>𝒯</mi></mrow></munder><msub><mi>y</mi><mi>k</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{WAPE}
+=100\frac{\sum_{k\in\mathcal T}|e_k|}
+{\sum_{k\in\mathcal T}y_k}.
+</annotation></semantics></math></p>
+<p>WAPE expresses total absolute error as a percentage of total observed
+volume. It remains usable when some target cells are zero, provided
+total observed volume is positive. It is undefined when that denominator
+is zero.</p>
+<p>Pooled WAPE gives greater practical weight to large-volume countries
+and routes. A low pooled WAPE can coexist with large relative errors for
+smaller countries. Report per-country WAPE or another country-level
+distribution alongside it.</p>
+<h3 id="signed-volume-bias">Signed volume bias</h3>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Bias</mo><mo>=</mo><mn>100</mn><mfrac><mrow><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>𝒯</mi></mrow></munder><msub><mi>e</mi><mi>k</mi></msub></mrow><mrow><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi>𝒯</mi></mrow></munder><msub><mi>y</mi><mi>k</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Bias}
+=100\frac{\sum_{k\in\mathcal T}e_k}
+{\sum_{k\in\mathcal T}y_k}.
+</annotation></semantics></math></p>
+<p>Bias records systematic overprediction or underprediction of total
+volume. Positive and negative errors can cancel. A bias near zero does
+not imply good bilateral or country fit.</p>
+<h3 id="coefficient-of-determination">Coefficient of determination</h3>
+<p>With
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo>=</mo><msup><mi>n</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><msub><mo>∑</mo><mi>k</mi></msub><msub><mi>y</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\bar y=n^{-1}\sum_ky_k</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>−</mo><mfrac><mrow><munder><mo>∑</mo><mi>k</mi></munder><msubsup><mi>e</mi><mi>k</mi><mn>2</mn></msubsup></mrow><mrow><munder><mo>∑</mo><mi>k</mi></munder><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R^2
+=1-\frac{\sum_ke_k^2}{\sum_k(y_k-\bar y)^2}.
+</annotation></semantics></math></p>
+<p>This definition is meaningful only when the observed targets have
+nonzero variance. An out-of-sample value can be negative. It compares
+squared error with the sample-mean reference used in the denominator. It
+should not be interpreted as a causal fraction explained or used as the
+only accuracy measure.</p>
+<h3 id="bilateral-composition-error">Bilateral composition error</h3>
+<p>When totals are positive, define observed and predicted shares on the
+same evaluated cells,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>k</mi></msub><mo>=</mo><mfrac><msub><mi>y</mi><mi>k</mi></msub><mrow><munder><mo>∑</mo><mo accent="false">ℓ</mo></munder><msub><mi>y</mi><mo>ℓ</mo></msub></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><mo>=</mo><mfrac><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><mrow><munder><mo>∑</mo><mo accent="false">ℓ</mo></munder><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mo>ℓ</mo></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+p_k=\frac{y_k}{\sum_\ell y_\ell},
+\qquad
+\widehat p_k=\frac{\widehat y_k}{\sum_\ell\widehat y_\ell}.
+</annotation></semantics></math></p>
+<p>Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">h</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>k</mi></munder><mrow><mo stretchy="true" form="prefix">|</mo><msub><mover><mi>p</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><mo>−</mo><msub><mi>p</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+E_{\mathrm{share}}
+=\frac{1}{2}\sum_k|\widehat p_k-p_k|.
+</annotation></semantics></math></p>
+<p>For nonnegative quantities this lies between zero and one. It
+measures disagreement in the distribution of trade, after removing the
+total-volume difference. It complements volume-error metrics. The
+historical view’s share turnover has the same mathematical form for two
+observations, but is a descriptive change measure rather than a
+prediction error.</p>
+<h3 id="direction-of-change-accuracy">Direction-of-change accuracy</h3>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>b</mi><mi>k</mi></msub><annotation encoding="application/x-tex">b_k</annotation></semantics></math>
+is a pre-specified baseline, compare the signs of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>k</mi></msub><mo>−</mo><msub><mi>b</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">\widehat y_k-b_k</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>k</mi></msub><mo>−</mo><msub><mi>b</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">y_k-b_k</annotation></semantics></math>.
+Report the share of cases whose signs agree. A practical zero-change
+tolerance must be fixed in advance to avoid classifying numerical noise
+as a directional success or failure. Also report the size of the
+changes, because correct direction alone can conceal a very poor
+magnitude prediction.</p>
+<p>Avoid a plain mean absolute percentage error over individual
+bilateral cells when observed zeros are frequent. Terms of the form
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>e</mi><mi>k</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>/</mi><msub><mi>y</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">|e_k|/y_k</annotation></semantics></math>
+are undefined at zero and can be dominated by very small denominators.
+Arbitrarily dropping those cells changes the evaluation sample.</p>
+<h2 id="aggregation-can-conceal-allocation-error">6. Aggregation can
+conceal allocation error</h2>
+<p>For importer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+define its observed and predicted total as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>j</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">y_j=\sum_i y_{ij}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mi>j</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\widehat y_j=\sum_i\widehat y_{ij}</annotation></semantics></math>.
+The triangle inequality gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><munder><mo>∑</mo><mi>i</mi></munder><mrow><mo stretchy="true" form="prefix">|</mo><msub><mover><mi>y</mi><mo accent="true">̂</mo></mover><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>y</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\left|\sum_i(\widehat y_{ij}-y_{ij})\right|
+\leq\sum_i|\widehat y_{ij}-y_{ij}|.
+</annotation></semantics></math></p>
+<p>Thus a model can have a small country-total error while assigning
+trade to the wrong suppliers. A world-total error can be even smaller
+because errors cancel across countries as well.</p>
+<p>The reverse issue occurs in a conditional allocation exercise that
+imposes the realized importer totals as constraints. Its country totals
+match by construction. Their zero error is not forecast skill. Such an
+exercise should be evaluated on bilateral allocation and described as
+conditional on the supplied margins.</p>
+<p>For a serious review, report aggregate error, country-total error,
+bilateral error, and the distribution across countries. State the mask
+and denominator for every score. Do not compare a model scored on easy,
+well-reported countries with another scored on a broader or less
+complete sample.</p>
+<h2 id="a-defensible-2022-evaluation">7. A defensible 2022
+evaluation</h2>
+<p>A retrospective study of the Russia-Ukraine disruption should
+distinguish three experiments.</p>
+<h3 id="a-forecast-made-before-the-event">A forecast made before the
+event</h3>
+<p>Freeze the training period, country cohort, parameter-selection
+procedure, and usable information set before predicting the evaluation
+year or month. Compare against simple benchmarks such as unchanged
+prior-year trade or a seasonal lag. If a release delay is assumed,
+identify it explicitly and apply it to every input.</p>
+<p>This experiment asks whether a model predicts held-out trade better
+than the benchmarks. Using a recently revised historical database still
+makes it a retrospective exercise unless the actual historical release
+vintages are reconstructed.</p>
+<h3 id="a-conditional-reconstruction">A conditional reconstruction</h3>
+<p>Supply realized exporter or importer totals and ask the model to
+allocate them across bilateral routes. This can reveal whether the route
+structure or allocation rule is useful. It does not test the ability to
+forecast the imposed totals.</p>
+<h3 id="a-policy-counterfactual">A policy counterfactual</h3>
+<p>Ask what would happen under a different capacity or allocation
+policy. The Observatory supports this type of conditional capacity
+calculation. A comparison with observed trade still does not identify
+the benefit of implementing the policy. Actual outcomes can involve
+changes in prices, demand, inventories, contracts, infrastructure, and
+strategic behavior that the model does not represent.</p>
+<p>These experiments can complement each other, but their conclusions
+should remain separate.</p>
+<h2 id="adjusting-the-model-without-fitting-away-the-test">8. Adjusting
+the model without fitting away the test</h2>
+<p>An error analysis is useful for revising the model. It becomes
+misleading if the same outcomes are repeatedly used both to choose the
+revision and to advertise its performance.</p>
+<p>A disciplined adjustment procedure is:</p>
+<ol type="1">
+<li>Fix the baseline specification and record its prediction errors on a
+common mask.</li>
+<li>Identify a concrete failure, such as persistent underprediction for
+countries opening new import capacity or a mismatch concentrated around
+a structural break.</li>
+<li>Specify an ablation that addresses that mechanism. Examples include
+a jump term, a separate capacity-opening indicator, or a mixed-integer
+route-activation model.</li>
+<li>Select parameters on a calibration period or through rolling
+validation that respects information timing.</li>
+<li>Freeze the resulting rule before a later evaluation period.</li>
+<li>Report both the baseline and the ablation, including countries or
+periods where the revision performs worse.</li>
+</ol>
+<p>A jump model requires a declared jump-detection rule and a clear
+account of when the trigger becomes observable. A binary
+route-activation variable requires defensible activation costs and
+capacity links. Adding integer variables does not inherently reduce
+forecast error. It changes the feasible decisions and may make
+calibration and computation more difficult.</p>
+<p>These extensions are research ablations. The released browser solver
+is continuous and contains neither a jump-estimation routine nor an
+integer-programming optimizer. Its replacement-supply and
+route-expansion controls are scenario assumptions, not coefficients
+estimated from the user’s selected outcome.</p>
+<h2 id="four-different-kinds-of-uncertainty">9. Four different kinds of
+uncertainty</h2>
+<p><strong>Measurement uncertainty</strong> concerns reported trade,
+missing quantities, conversion assumptions, and the data vintage. It is
+addressed through alternative defensible data treatments and explicit
+coverage reporting.</p>
+<p><strong>Parameter uncertainty</strong> concerns shock severity, spare
+supply, and route expansion. The sensitivity curves and grid vary these
+assumptions. They are deterministic scenario comparisons, not confidence
+bands.</p>
+<p><strong>Allocation uncertainty</strong> concerns multiple
+maximum-service allocations. Country envelopes show what a country can
+receive across the first-stage optimal set. Their endpoints come from
+separate optimizations and cannot generally be attained simultaneously.
+They are not probabilities or statistical confidence intervals.</p>
+<p><strong>Structural uncertainty</strong> concerns omitted mechanisms,
+such as prices, inventories, terminals, substitution, or dynamic
+adjustment. A narrow sensitivity range within the current model does not
+eliminate those omissions.</p>
+<p>A report should identify which of these four it is discussing.
+Combining them under a single unlabeled error bar would hide the
+interpretation.</p>
+<h2 id="what-the-results-support">10. What the results support</h2>
+<p>The model supports comparisons such as:</p>
+<ul>
+<li>Under a stated supply reduction and capacity allowance, the measured
+network can serve a specified fraction of its baseline imports.</li>
+<li>Holding supply fixed, allowing complete candidate routes changes the
+achievable total service by a specified amount.</li>
+<li>A country has a narrow or wide range of feasible allocations at
+maximum aggregate service.</li>
+<li>A selected supplier or corridor becomes binding at a particular
+severity under the current assumptions.</li>
+<li>Recorded bilateral flows changed between two selected years on a
+specified matched observation set.</li>
+</ul>
+<p>It does not establish that an observed import decline was an
+involuntary shortage, that a map arc was a physical shipping route, that
+the selected allocation was historically attainable on the relevant
+date, or that implementing it would have produced a measured welfare
+gain.</p>
+<p>In particular, unchanged or fully recovered import volume can coexist
+with a large price shock. This release has no price objective or
+consumer-welfare measure. Its natural interpretation is a transparent
+capacity and allocation stress test, supported by descriptive trade
+evidence and numerical verification of the stated
+optimization.</p></main><footer><a href="https://github.com/stone-technologies/maritime_shock">Source on GitHub</a> · Saved snapshot: 24 November 2026</footer></body></html>

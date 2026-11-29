@@ -1,0 +1,3574 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+%
+\documentclass[
+  10pt,
+]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+  \setmainfont[]{Latin Modern Roman}
+  \setmonofont[]{Latin Modern Mono}
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.49,0.56,0.16}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.53,0.00,0.00}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.56,0.13,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.73,0.13,0.13}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{1.00,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.25,0.63,0.44}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.02,0.16,0.49}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.50,0.00}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.40,0.40,0.40}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.44,0.13}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.74,0.48,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.73,0.40,0.53}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.10,0.09,0.49}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.25,0.44,0.63}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{etoolbox}
+\usepackage{fvextra}
+\definecolor{observatorygreen}{HTML}{2C625A}
+\AtBeginDocument{\hypersetup{colorlinks=true,linkcolor=observatorygreen,urlcolor=observatorygreen}}
+\AtBeginEnvironment{longtable}{\small}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+\setlength{\emergencystretch}{3em}
+\pagestyle{plain}
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\section{Energy Flow Observatory}\label{energy-flow-observatory}
+
+Model documents
+
+Saved analytical snapshot: 24 November 2026.
+
+This manual describes the released capacity model, its data, numerical
+implementation, and interpretation.
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Model and algorithms}\label{model-and-algorithms}
+
+The Energy Flow Observatory asks a capacity question: after a specified
+loss of export availability or bilateral route capacity, how much of the
+measured annual import volume can still be supplied, and how would the
+remaining flows be allocated?
+
+The answer is conditional on an observed trade panel and two explicit
+flexibility assumptions. The first allows unaffected exporters to supply
+additional volume. The second allows recorded bilateral links to expand.
+A separate complete-route calculation removes the restriction to
+recorded links while retaining the supply limits, import targets,
+self-pair exclusion, and any specified corridor restriction.
+
+The browser solves a continuous transportation problem in three ordered
+stages. It first serves as much aggregate demand as possible. Holding
+that total fixed, it protects the least-served importer in proportional
+terms. Holding both priorities fixed to numerical tolerance, it chooses
+flows closest to the baseline. This document defines that calculation
+and explains the algorithms used in
+\href{https://stone-technologies.github.io/maritime_shock/docs/../solver.js}{the
+solver}.
+\href{https://stone-technologies.github.io/maritime_shock/docs/03-sensitivity-and-interpretation.pdf}{Sensitivity
+and interpretation} defines the quantities displayed around the
+solution.
+
+\subsection{1. What is being modeled}\label{what-is-being-modeled}
+
+One solve concerns one commodity and one annual baseline. The shipped
+application has crude oil and LNG panels for 2021 and 2025. The data
+snapshot and scope are recorded in
+\href{https://stone-technologies.github.io/maritime_shock/docs/../data/energy-data.json}{energy-data.json}.
+
+Crude volumes are physical crude barrels. LNG volumes are liquid LNG
+barrels. Every numerical quantity inside the solver is expressed in
+millions of the relevant barrels. The two products are solved
+separately. A liquid LNG barrel is a volume unit, not a barrel of oil
+equivalent, and the application does not add crude and LNG into one
+energy balance.
+
+An importer target is its measured bilateral import total in the
+selected panel. An exporter supply base is its measured exports to those
+modeled importers. Neither quantity is national consumption or global
+production. A country can appear in both roles, but the model treats its
+exporter and importer copies as separate nodes. It has no constraint
+that transfers an import received by a country into that country's
+exports. Re-exports, domestic production, storage, and internal
+consumption therefore do not form an inferred physical balance.
+
+The map combines these two roles into one country symbol for
+readability. The optimization retains the role distinction.
+
+\subsection{2. Notation}\label{notation}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Symbol
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Meaning
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(I\) & Active exporter roles in the selected panel \\
+\(J\) & Modeled importer roles in the selected panel \\
+\(B_{ij}\) & Numerical reference flow from exporter \(i\) to importer
+\(j\) \\
+\(K_{ij}\) & Indicator that the baseline pair has a usable observed
+quantity \\
+\(S_i=\sum_j B_{ij}\) & Exporter \(i\)'s measured baseline supply to the
+panel \\
+\(D_j=\sum_i B_{ij}\) & Importer \(j\)'s measured baseline import
+target \\
+\(Y=\sum_i S_i=\sum_j D_j\) & Total measured baseline volume \\
+\(H\subseteq I\) & Selected exporters in a supplier shock \\
+\(q_i\in[0,1]\) & Fraction of exporter \(i\)'s baseline availability
+removed \\
+\(k\in I\), \(T\subseteq J\) & Exporter and destinations selected for a
+corridor shock \\
+\(q\in[0,1]\) & Fraction of selected corridor capacity removed \\
+\(h\geq0\) & Replacement supply allowance for exporters eligible for
+headroom \\
+\(r\geq0\) & Expansion allowance on unrestricted existing links \\
+\(A\) & Admissible exporter-importer arcs \\
+\(\bar S_i\) & Exporter capacity after the scenario is applied \\
+\(U_{ij}\) & Capacity of an admissible bilateral arc \\
+\(x_{ij}\geq0\) & Reallocated flow on an admissible arc \\
+\(y_j=\sum_i x_{ij}\) & Import volume served to importer \(j\) \\
+\(F=\sum_{ij}x_{ij}\) & Aggregate served volume \\
+\(F^*\) & Maximum aggregate served volume \\
+\(\alpha^*\) & Best minimum importer service fraction at \(F^*\) \\
+\(C(x)=\sum_{ij}|x_{ij}-B_{ij}|\) & Absolute departure from the
+numerical reference flows \\
+\end{longtable}
+
+The asterisk denotes an optimized quantity. Volumes have units of
+million barrels. The parameters \(q_i\), \(q\), \(h\), \(r\), and
+\(\alpha\) are fractions. For example, a displayed 25\% route expansion
+means \(r=0.25\).
+
+The website allows \(h\) from 0\% to 50\% and \(r\) from 0\% to 100\%.
+The exported solver accepts nonnegative \(h\) and \(r\) up to 10, or
+1,000\%, to support external experiments. Those broader numerical limits
+are not statements about plausible physical spare capacity.
+
+\subsubsection{Observed zeros and numerical
+zeros}\label{observed-zeros-and-numerical-zeros}
+
+The numerical matrix must contain finite, nonnegative values. Some zero
+entries correspond to known absence of recorded trade within the
+eligible reporting scope. Other zero entries stand in for pairs whose
+observed quantity is unknown. The separate mask \(K\) preserves this
+distinction.
+
+Existing-route mode admits only \(B_{ij}>0\). Complete-route mode may
+admit a pair with \(K_{ij}=0\). Such a pair is a hypothetical candidate
+whose observed baseline remains unknown. Its numerical reference is zero
+for the allocation objective. A positive allocation there is
+consequently penalized as a departure from the measured reference
+network, but it is not described as a measured increase from an observed
+zero. The matrix, tables, tooltips, and exports retain the distinction.
+
+The
+\href{https://stone-technologies.github.io/maritime_shock/docs/../pairs.js}{country-pair
+module} controls whether a direct pair shock can be launched from the
+website. It requires distinct country identities, active source and
+buyer roles, and a known baseline quantity. A known-zero pair can be
+selected, but its direct baseline exposure is zero. An unknown pair
+cannot be assigned a measured direct exposure.
+
+\subsection{3. Constructing a scenario}\label{constructing-a-scenario}
+
+\subsubsection{3.1 Supplier availability
+cuts}\label{supplier-availability-cuts}
+
+A supplier shock removes a specified fraction of the selected exporter's
+measured supply to the panel. Selected suppliers do not receive the
+replacement supply allowance. Every other exporter does:
+
+\[
+\bar S_i=
+\begin{cases}
+(1-q_i)S_i, & i\in H,\\
+(1+h)S_i, & i\notin H.
+\end{cases}
+\]
+
+For a joint shock, each selected exporter may have its own cut. A 50\%
+US cut and a 25\% Qatar cut therefore impose two separate capacities.
+The main scenario solve retains those separate values.
+
+The direct volume removed before any reallocation is
+
+\[
+A_{\mathrm{direct}}=\sum_{i\in H}q_iS_i.
+\]
+
+The corresponding proportional no-adjustment allocation is
+\(x_{ij}=(1-q_i)B_{ij}\) for selected suppliers and \(x_{ij}=B_{ij}\)
+for the others. It serves \(Y-A_{\mathrm{direct}}\) and is feasible
+under the scenario assumptions. Optimization can improve on that
+allocation by reallocating available supply.
+
+Selection matters even at a zero cut. A selected exporter with \(q_i=0\)
+has capacity \(S_i\), whereas an unselected exporter has capacity
+\((1+h)S_i\). The selected exporter is being stressed, rather than being
+treated as a reserve supplier. Baseline service is still feasible at a
+zero cut.
+
+\subsubsection{3.2 Bilateral and regional corridor
+cuts}\label{bilateral-and-regional-corridor-cuts}
+
+A corridor shock restricts exports from one source \(k\) to one or more
+destinations \(T\). It does not directly remove the exporter's total
+availability. Every exporter, including \(k\), receives supply headroom:
+
+\[
+\bar S_i=(1+h)S_i.
+\]
+
+For every affected pair, the route capacity is replaced by
+
+\[
+U_{kj}=(1-q)B_{kj},\qquad j\in T.
+\]
+
+This replacement overrides the usual route capacity in both
+existing-route and complete-route mode. A full closure gives
+\(U_{kj}=0\). At \(q=0\), the selected route has capacity \(B_{kj}\),
+not \((1+r)B_{kj}\). This convention makes the slider a reduction from
+the recorded baseline capacity of the selected corridor.
+
+The direct exposure is
+
+\[
+A_{\mathrm{direct}}=q\sum_{j\in T}B_{kj}.
+\]
+
+The exporter may redirect its remaining capacity to other destinations.
+Other exporters may replace part of the affected imports. A country-pair
+shock is the special case \(T=\{j\}\). The regional preset uses the EU27
+and UK destination identities present in the panel.
+
+The current solver accepts either supplier cuts or a corridor
+restriction in a single scenario. It rejects an input that combines the
+two. A simultaneous loss of national output and an embargo on one
+destination group requires an explicit extension to the capacity
+construction.
+
+\subsection{4. Existing routes and complete
+candidates}\label{existing-routes-and-complete-candidates}
+
+\subsubsection{4.1 Existing-route mode}\label{existing-route-mode}
+
+The admissible set is
+
+\[
+A_{\mathrm{existing}}=\{(i,j): B_{ij}>0\}.
+\]
+
+An unrestricted arc receives capacity
+
+\[
+U_{ij}=(1+r)B_{ij}.
+\]
+
+The row capacity \(\bar S_i\) still applies. Increasing every bilateral
+capacity by 25\% does not create 25\% additional supply. It only relaxes
+where existing supply may be sent.
+
+A source that serves several destinations must divide its available
+volume among them. The model captures competition for replacement supply
+through shared exporter capacities and competition for routes through
+the bilateral capacities.
+
+\subsubsection{4.2 Complete-route mode}\label{complete-route-mode}
+
+The candidate set contains every exporter-importer combination with
+distinct country identities:
+
+\[
+A_{\mathrm{complete}}=\{(i,j)\in I\times J:\operatorname{code}(i)\neq\operatorname{code}(j)\}.
+\]
+
+For an unrestricted arc, the implementation uses
+
+\[
+U_{ij}=\min\{(1+h)S_i,D_j\}.
+\]
+
+This arc limit is redundant with the row and column limits because
+\(\bar S_i\leq(1+h)S_i\) in every supported scenario. Its purpose is to
+represent unrestricted bilateral access without introducing
+unnecessarily large numerical capacities. A selected corridor still
+receives the stricter \((1-q)B_{ij}\) cap.
+
+The parameter \(r\) has no effect in complete-route mode. The same
+supply and import totals remain in place. Complete routes add possible
+destinations for available supply, not additional barrels.
+
+The complete-route calculation is an optimistic routing benchmark. It
+does not establish terminal compatibility, shipping feasibility,
+regulatory permission, contract availability, vessel capacity, or a
+willingness to trade. It also does not impute a missing observed
+baseline. Its question is whether the remaining volume could be
+allocated if bilateral access were as flexible as the candidate
+construction assumes.
+
+\subsubsection{4.3 Why complete service is at least as
+large}\label{why-complete-service-is-at-least-as-large}
+
+For any existing-route solution, each bilateral flow is already bounded
+by the relevant exporter capacity and importer target. It is therefore
+feasible on the corresponding complete candidate arc. The corridor
+restrictions and self-pair exclusion are the same. Thus
+
+\[
+\mathcal F_{\mathrm{existing}}\subseteq\mathcal F_{\mathrm{complete}},
+\]
+
+where \(\mathcal F\) denotes the set of feasible allocations. It follows
+that
+
+\[
+F^*_{\mathrm{complete}}\geq F^*_{\mathrm{existing}}.
+\]
+
+This is a property of the model construction. It does not depend on a
+particular observed country ranking.
+
+\subsection{5. The feasible flow set}\label{the-feasible-flow-set}
+
+For either route choice, feasible flows satisfy
+
+\[
+0\leq x_{ij}\leq U_{ij},\qquad (i,j)\in A,
+\]
+
+\[
+\sum_{j:(i,j)\in A}x_{ij}\leq\bar S_i,\qquad i\in I,
+\]
+
+\[
+\sum_{i:(i,j)\in A}x_{ij}\leq D_j,\qquad j\in J.
+\]
+
+Exporter capacity can remain unused. Importers cannot receive more than
+their baseline target. No importer demand is increased to accommodate
+redirected exports.
+
+The demand caps are a substantive modeling choice. The model preserves
+the annual baseline as its service target. It does not estimate a new
+demand curve after a price shock, or allow one country's imports to grow
+beyond baseline while another country's imports fall. A historical
+comparison can show that growth, but the scenario optimization answers a
+different, fixed-target question.
+
+All flow variables are continuous. No indivisible ship, cargo,
+terminal-opening, or contract decision is represented. The three
+objectives can be solved using linear and network-flow methods without
+integer variables. Adding integer decisions would change the economic
+question and would require additional data.
+
+\subsection{6. Stage 1: maximum aggregate
+service}\label{stage-1-maximum-aggregate-service}
+
+The first objective is
+
+\[
+F^*=\max_{x\in\mathcal F}\sum_{(i,j)\in A}x_{ij}.
+\]
+
+The network has a super-source \(s\), one node for each exporter role,
+one node for each importer role, and a super-sink \(t\):
+
+\begin{itemize}
+\tightlist
+\item
+  An arc \(s\to i\) has capacity \(\bar S_i\).
+\item
+  An arc \(i\to j\) has capacity \(U_{ij}\).
+\item
+  An arc \(j\to t\) has capacity \(D_j\).
+\end{itemize}
+
+A feasible \(s\)-\(t\) flow is exactly a feasible transportation
+allocation. Its value is the aggregate import service. The
+implementation uses a level-graph augmenting-flow algorithm in
+\texttt{Dinic}, called by \texttt{maximumService}.
+
+\subsubsection{Minimum-cut
+interpretation}\label{minimum-cut-interpretation}
+
+For any set of nodes \(W\) containing \(s\) and excluding \(t\), define
+its cut capacity by the capacities of arcs leaving \(W\):
+
+\[
+C(W)=\sum_{(u,v):u\in W,\ v\notin W}c_{uv}.
+\]
+
+Every feasible flow must pass through that cut, so \(F\leq C(W)\). After
+the augmenting algorithm has no residual path to \(t\), the nodes still
+reachable from \(s\) identify a cut whose capacity equals the computed
+flow value. The solver returns this cut as a certificate:
+
+\[
+F^*=C(W^*).
+\]
+
+The returned cut identifies supplier, route, and buyer arcs. Supplier
+arcs point to available-volume restrictions. Route arcs point to
+bilateral access restrictions. Buyer arcs may simply reflect saturated
+import targets. A saturated route need not be the only obstacle, and
+several different minimum cuts may coexist. Reading one cut as a unique
+causal explanation would overstate what the certificate establishes.
+
+The website exports the cut in the scenario JSON. It is useful for
+diagnosing why an aggregate service result cannot be improved under the
+current capacities.
+
+\subsection{7. Stage 2: protect the least-served
+importer}\label{stage-2-protect-the-least-served-importer}
+
+Maximum aggregate service usually leaves many possible country
+allocations. The second stage chooses the largest common service
+fraction:
+
+\[
+\alpha^*=\max_{x,\alpha}\alpha
+\]
+
+subject to \(x\in\mathcal F\) and
+
+\[
+\sum_{ij}x_{ij}=F^*,
+\]
+
+\[
+\sum_i x_{ij}\geq\alpha D_j,\qquad j\in J,
+\]
+
+\[
+0\leq\alpha\leq1.
+\]
+
+This rule compares importers proportionally. A country with a target of
+100 and a country with a target of 10 both receive a floor of 80\% when
+\(\alpha=0.8\). Their guaranteed volumes are 80 and 8.
+
+The rule maximizes the worst service fraction. It does not require every
+importer to have the same fraction, and it is not a full leximin
+ordering of all importer fractions. Once the worst achievable fraction
+is fixed, the third stage selects among the remaining feasible
+allocations using proximity to the baseline.
+
+The aggregate service objective has strict priority. The solver does not
+deliberately reduce total service to obtain a more equal distribution.
+
+\subsubsection{Feasibility search}\label{feasibility-search}
+
+For a proposed \(\alpha\), the importer-to-sink arc is given lower bound
+\(\alpha D_j\) and upper bound \(D_j\). A fixed return flow of \(F^*\)
+from \(t\) to \(s\) turns the problem into a circulation with lower
+bounds.
+
+The implementation eliminates lower bounds, records the induced node
+balances, introduces a super-source and super-sink for those balances,
+and tests whether all required balancing flow can be sent. Feasibility
+is monotone in \(\alpha\): if a fraction is feasible, every smaller
+fraction is feasible.
+
+\texttt{bestFairness} therefore searches the interval
+
+\[
+0\leq\alpha\leq\min\{1,F^*/Y\}.
+\]
+
+It first tests the upper bound. Otherwise, it uses at most 43 bisection
+iterations and stops when the search interval is at most \(10^{-12}\).
+This avoids introducing a general linear-programming dependency into the
+browser.
+
+\subsection{8. Stage 3: minimum absolute flow
+change}\label{stage-3-minimum-absolute-flow-change}
+
+With aggregate service and the proportional floor fixed, the final
+objective is
+
+\[
+\min_{x\in\mathcal F}\sum_{ij}|x_{ij}-B_{ij}|
+\]
+
+subject to
+
+\[
+\sum_{ij}x_{ij}=F^*,\qquad
+\sum_i x_{ij}\geq\max\{0,\alpha^*-10^{-9}\}D_j.
+\]
+
+The small relaxation of the fraction is explicit in the implementation.
+It prevents roundoff in the feasibility search from making the final
+minimum-cost problem numerically infeasible. It is a numerical
+tolerance, not a policy weight.
+
+The objective prefers retaining the measured bilateral pattern when
+throughput and the worst service fraction permit it. It has no distance,
+price, emissions, preference, or transport-cost interpretation. An
+unweighted change of one million barrels contributes the same objective
+amount on every link.
+
+\subsubsection{Piecewise-linear cost
+construction}\label{piecewise-linear-cost-construction}
+
+For a given route, the derivative of \(|x-B_{ij}|\) is \(-1\) below
+\(B_{ij}\) and \(+1\) above it. The solver replaces the route by up to
+two parallel arcs:
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Segment & Capacity & Unit cost \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Baseline segment & \(\min\{B_{ij},U_{ij}\}\) & \(-1\) \\
+Additional segment & \(\max\{0,U_{ij}-B_{ij}\}\) & \(+1\) \\
+\end{longtable}
+
+The total segment cost equals \(|x_{ij}-B_{ij}|-B_{ij}\). Since
+\(\sum_{ij}B_{ij}=Y\) is constant, minimizing segment cost is equivalent
+to minimizing absolute change.
+
+The same lower-bound circulation reduction enforces throughput and
+importer floors. \texttt{MinCostFlow} then sends the required balancing
+flow using shortest residual paths. Residual reverse arcs allow earlier
+decisions to be revised when a later augmentation finds a better
+allocation. The initial forward network is acyclic, so its negative
+baseline-segment costs do not form an initial negative-cost cycle.
+
+\subsubsection{A useful accounting
+identity}\label{a-useful-accounting-identity}
+
+Let
+
+\[
+R^+=\sum_{ij}\max\{x_{ij}-B_{ij},0\},\qquad
+R^-=\sum_{ij}\max\{B_{ij}-x_{ij},0\}.
+\]
+
+Because the baseline total is \(Y\) and the final total is \(F^*\),
+
+\[
+R^- - R^+=Y-F^*=L.
+\]
+
+Hence
+
+\[
+C(x)=R^++R^-=L+2R^+.
+\]
+
+At fixed aggregate loss \(L\), minimizing absolute flow change is
+equivalent to minimizing gross additions above the numerical baseline.
+This explains why the third stage avoids unnecessary rerouting while
+retaining the first two priorities.
+
+The identity concerns numerical reference values. If complete candidates
+include unknown observed baselines, \(R^+\) on those candidates measures
+modeled additions relative to the reference network, not an observed
+trade increase.
+
+\subsubsection{Remaining ties}\label{remaining-ties}
+
+The third stage does not guarantee a unique matrix \(x\). Several
+allocations may have the same total service, the same best minimum
+service fraction, and the same absolute change. Another correct
+implementation may return different bilateral flows while agreeing on
+those objective values.
+
+The returned matrix is one selected optimal allocation. Its individual
+links should not be treated as uniquely predicted trades. The
+distinction is especially relevant when complete candidates create many
+equivalent substitution paths.
+
+\subsection{9. Country allocation
+ranges}\label{country-allocation-ranges}
+
+The website also calculates the range of service that each importer
+could receive while preserving maximum aggregate service. These ranges
+are computed before the fairness and minimum-change choices.
+
+Define the maximum-service face
+
+\[
+\mathcal F^*=\left\{x\in\mathcal F:\sum_{ij}x_{ij}=F^*\right\}.
+\]
+
+For importer \(j\), the quantities of interest are
+
+\[
+y_j^{\min}=\min_{x\in\mathcal F^*}\sum_i x_{ij},\qquad
+y_j^{\max}=\max_{x\in\mathcal F^*}\sum_i x_{ij}.
+\]
+
+The implementation uses the transportation structure to obtain these
+bounds without solving two generic programs per importer.
+
+Let \(F^*_{-j}\) be the maximum flow when importer \(j\)'s sink capacity
+is set to zero. Then
+
+\[
+y_j^{\min}=\max\{0,F^*-F^*_{-j}\}.
+\]
+
+The lower bound follows because all other importers together can receive
+at most \(F^*_{-j}\). It is attainable: a maximum flow to the other
+importers can be extended, after restoring \(j\), to a maximum total
+flow without reducing their aggregate terminal service.
+
+For the upper endpoint, the most that can be sent to \(j\) alone is
+
+\[
+y_j^{\max}=\min\left\{D_j,F^*,\sum_{i:(i,j)\in A}\min\{\bar S_i,U_{ij}\}\right\}.
+\]
+
+Each exporter is bounded by its own capacity and its arc to \(j\). A
+feasible flow serving that standalone maximum can be augmented to a
+maximum total flow while retaining the flow already entering \(j\)'s
+terminal arc. This establishes attainability on \(\mathcal F^*\).
+
+The displayed shortfall interval reverses the service endpoints:
+
+\[
+\left[100\left(1-\frac{y_j^{\max}}{D_j}\right),
+100\left(1-\frac{y_j^{\min}}{D_j}\right)\right].
+\]
+
+Each interval is a separate country calculation. The favorable endpoint
+for every country need not be attainable in one common allocation. These
+are structural allocation bounds. They are neither statistical
+confidence intervals nor bounds conditional on retaining the stage-2
+fairness rule.
+
+\subsection{10. Numerical tolerances and returned
+diagnostics}\label{numerical-tolerances-and-returned-diagnostics}
+
+The algorithm uses double-precision arithmetic. The scale-dependent
+residual tolerance is
+
+\[
+\varepsilon=\max\{10^{-12},Y\times10^{-14}\}
+\]
+
+in million barrels. Residual arcs below that threshold are treated as
+exhausted.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Calculation
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Implemented tolerance or guard
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Snap near-full service to baseline & \(|F-Y|<Y\times10^{-12}\) \\
+Flow-cut agreement & \(\max\{10^{-6},Y\times10^{-9}\}\) million
+barrels \\
+Lower-bound feasibility & \(\max\{20\varepsilon,Y\times10^{-12}\}\)
+million barrels \\
+Fairness search & At most 43 iterations, interval no wider than
+\(10^{-12}\) \\
+Fairness floor in final allocation & Relaxation of \(10^{-9}\) in the
+service fraction \\
+Final constraint and throughput acceptance &
+\(\max\{10^{-6},Y\times10^{-9}\}\) million barrels \\
+Shortest-path relaxation comparison & Improvement greater than
+\(10^{-10}\) in path cost \\
+Path-search guard & Fewer than 1,000,000 queued entries per
+shortest-path search \\
+Augmentation guard & Fewer than 100,000 augmentations \\
+\end{longtable}
+
+One millionth of a million barrels is one barrel. The volume acceptance
+tolerance therefore has a one-barrel floor and can be larger for a large
+panel. It is an algorithmic acceptance threshold, not a
+measurement-accuracy claim. UN Comtrade quantity quality and conversion
+assumptions are separate issues.
+
+The final allocation is checked against route bounds, exporter
+capacities, importer targets, importer floors, and its required
+aggregate throughput. The scenario output includes the maximum
+constraint violation and fairness relaxation. An infeasible or
+nonconvergent calculation raises an error rather than returning an
+apparently successful allocation.
+
+The reported worst-buyer loss uses \(100(1-\alpha^*)\). Individual
+displayed shortfalls come from the final allocation, which allows the
+stated fractional relaxation. Their maximum can differ by a very small
+numerical amount.
+
+\subsection{11. Execution and
+performance}\label{execution-and-performance}
+
+The principal calculation runs in
+\href{https://stone-technologies.github.io/maritime_shock/docs/../worker.js}{a
+Web Worker}, so solving does not block the browser's main interface
+thread. The worker exposes five operations: scenario allocation,
+severity curve, headroom grid, supplier ranking, and country envelopes.
+
+The solver caches normalized panel totals in a \texttt{WeakMap}. The
+worker caches up to 60 results, keyed by operation, product, year,
+options, and operation settings. This cache is appropriate for the
+application's immutable bundled panels. An external caller that replaces
+a matrix without changing its product and year should clear or replace
+the worker rather than expecting the cache key to detect changed data.
+
+The expensive fairness and minimum-change stages are needed for the
+selected scenario's country and route allocation. The grid, supplier
+rankings, and most sensitivity calculations require aggregate service
+only and therefore call the primary maximum-flow calculation. A
+single-source severity curve uses the exact hinge formula derived in
+\href{https://stone-technologies.github.io/maritime_shock/docs/03-sensitivity-and-interpretation.pdf}{the
+sensitivity document}.
+
+If \(m=|I|\), \(n=|J|\), and \(e=|A|\), the primary network has
+\(m+n+2\) nodes and \(m+n+e\) forward arcs, plus their residual
+reverses. Existing-route construction keeps the optimization sparse.
+Complete-route construction can contain up to \(mn\) candidate arcs
+before self-pair exclusions. The problem size grows with the measured
+source and buyer roles, rather than with the full country-directory
+square when most identities are outside the selected panel.
+
+The interface gives each request an identifier and checks the current
+scenario version before displaying a result. A result for earlier slider
+values cannot replace the current calculation. The full pair directory
+and graphical display filters are separate from the optimization.
+Displaying only the largest 60 changes does not solve a 60-link
+approximation.
+
+\subsection{12. What this model
+establishes}\label{what-this-model-establishes}
+
+For its supplied annual panel and capacities, the model establishes a
+feasible aggregate service limit, one allocation respecting the stated
+priorities, and sensitivity to specified changes in those capacities.
+The maximum-flow cut and the final constraint checks support that
+computational claim.
+
+The model does not establish how countries would bargain, how prices
+would clear, how inventories would be drawn down, or which cargoes would
+arrive at a particular port. It has no timing, voyage, quality,
+liquefaction, regasification, pipeline, or storage constraints.
+Replacement supply and route expansion are scenario assumptions rather
+than estimated physical capacities.
+
+A historical disruption can motivate a scenario or help assess an
+expanded model. Matching an observed episode after adjusting assumptions
+is calibration. Demonstrating predictive performance requires a separate
+evaluation with targets, observations, and parameters kept distinct. The
+browser demonstration should be read as a transparent capacity stress
+test throughout that evaluation.
+
+\subsection{Implementation map}\label{implementation-map}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Mathematical object
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Implementation
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Panel totals and residual scale & \texttt{normalisePanel} in
+\href{https://stone-technologies.github.io/maritime_shock/docs/../solver.js}{solver.js} \\
+Scenario capacities and admissible arcs & \texttt{buildProblem} in
+\href{https://stone-technologies.github.io/maritime_shock/docs/../solver.js}{solver.js} \\
+Maximum service and cut & \texttt{maximumService} and \texttt{Dinic} \\
+Best minimum service fraction & \texttt{bestFairness} and
+\texttt{fairFeasible} \\
+Minimum absolute change & \texttt{minimumChangeAllocation} and
+\texttt{MinCostFlow} \\
+Selected scenario output & \texttt{solveScenario} \\
+Separate importer extrema & \texttt{countryEnvelopes} \\
+Coverage and direct-pair eligibility &
+\href{https://stone-technologies.github.io/maritime_shock/docs/../pairs.js}{pairs.js} \\
+Background operations and result cache &
+\href{https://stone-technologies.github.io/maritime_shock/docs/../worker.js}{worker.js} \\
+Controls, visualizations, and exports &
+\href{https://stone-technologies.github.io/maritime_shock/docs/../app.js}{app.js} \\
+\end{longtable}
+
+\newpage
+
+\section{Data, units, and country
+coverage}\label{data-units-and-country-coverage}
+
+This document explains the observations behind the Energy Flow
+Observatory, the quantities passed to its optimizer, and the
+distinctions that matter when reading a blank cell or a newly appearing
+trade link. The release uses a saved dataset. Opening the website does
+not retrieve a new UN Comtrade vintage.
+
+\subsection{1. What the dataset
+measures}\label{what-the-dataset-measures}
+
+The source is \textbf{UN Comtrade importer declarations}. An edge points
+from the recorded partner exporter to the declaring importer. The two
+commodity networks are separate.
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Network & Commodity code & Displayed quantity \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Crude oil & HS 270900 & Million physical barrels of crude oil \\
+LNG & HS 271111 & Million liquid barrels of LNG \\
+\end{longtable}
+
+The saved metadata records the retrieval snapshot as \textbf{24 November
+2026 at 05:33:17 UTC}. Annual observations cover \textbf{2021 through
+2025}. Scenario calculations use \textbf{2021 or 2025} as their
+baseline. These are the years present in this release, rather than a
+promise that every reporter has complete observations through the same
+date.
+
+Imports are the accounting perspective throughout. The dataset is not
+formed by adding an export declaration to the corresponding import
+declaration. Such a sum would count two reports of the same bilateral
+trade as two flows. The \texttt{source} and \texttt{direction} fields in
+the
+\href{https://stone-technologies.github.io/maritime_shock/docs/../data/energy-data.json}{saved
+dataset} record the perspective used here. The
+\href{https://comtradeplus.un.org/en/reference-tables?table=dataitem}{UN
+Comtrade data-item reference} describes the upstream quantity and
+reporting fields.
+
+The network measures trade within a reporting cohort. Its total is
+neither global production nor global consumption. In particular, an
+exporter's row sum measures its exports to the included importers.
+Exports to omitted buyers, domestic use, production, stock changes, and
+refining activity are not recovered by summing this matrix.
+
+\subsection{2. The three country sets}\label{the-three-country-sets}
+
+It is useful to keep three sets distinct.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{The country catalogue} contains 254 country and
+  statistical-area identities. Its numeric Comtrade codes are the
+  durable identifiers. It should not be described as 254 sovereign
+  states.
+\item
+  \textbf{The observed-history panel} has the same 254 potential source
+  identities and a product-specific set of declaring importers. It
+  contains 57 crude importer identities and 30 LNG importer identities
+  across the saved years. Their eligibility varies by year.
+\item
+  \textbf{A scenario panel} retains the common known-pair scope for 2021
+  and 2025 and the exporters that are active in the selected baseline.
+  It is the matrix that the optimizer receives.
+\end{enumerate}
+
+A country can be in the catalogue without having an active exporter role
+or a measured importer role in a scenario. A country can also appear in
+both roles. The mathematical exporter and importer nodes remain
+distinct, and the model does not infer transshipment between them.
+
+Comtrade reporting identifiers must not be replaced with ISO numeric
+country codes. For example, the scenario panels use \textbf{842 for the
+United States} and \textbf{251 for France}. The wider catalogue also
+contains geographic identities such as code 840. Historical or
+alternative statistical identities can coexist. Keep the supplied
+numeric identifier when joining observations, selecting a scenario, or
+interpreting an export. A display-name alias does not merge those
+identities.
+
+\subsubsection{Scenario panels in this
+release}\label{scenario-panels-in-this-release}
+
+Volumes below are in millions of barrels of the named product.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1304}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1739}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Product
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Baseline
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Exporter roles
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Importer roles
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Positive links
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Measured baseline volume
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Crude & 2021 & 126 & 48 & 822 & 14,588.279147 \\
+Crude & 2025 & 121 & 48 & 778 & 15,681.542227 \\
+LNG & 2021 & 54 & 28 & 274 & 4,533.237143 \\
+LNG & 2025 & 63 & 28 & 302 & 4,666.168318 \\
+\end{longtable}
+
+These counts and totals can be read directly from
+\texttt{products{[}product{]}.panels{[}year{]}}. They are not the totals
+of every country visible in the catalogue.
+
+\subsubsection{Eligible reporters in the observed-history
+panel}\label{eligible-reporters-in-the-observed-history-panel}
+
+\begin{longtable}[]{@{}lrr@{}}
+\toprule\noalign{}
+Year & Crude importers & LNG importers \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+2021 & 57 & 30 \\
+2022 & 55 & 30 \\
+2023 & 55 & 30 \\
+2024 & 53 & 28 \\
+2025 & 50 & 28 \\
+\end{longtable}
+
+The website preserves these eligibility decisions from the saved
+snapshot. It does not infer eligibility from the map or from the
+presence of a country name.
+
+\subsection{3. Converting quantities to
+barrels}\label{converting-quantities-to-barrels}
+
+Let \(m\) be mass in kilograms, \(v\) be liquid volume in cubic metres,
+and \(c_b\) be cubic metres per barrel. The metadata uses
+
+\[
+c_b=0.158987294928\ \text{m}^3/\text{barrel}.
+\]
+
+This is the petroleum barrel of 42 US gallons. The
+\href{https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9}{NIST
+conversion table} gives the petroleum-barrel conversion, rounded in its
+printed table.
+
+\subsubsection{Crude oil}\label{crude-oil}
+
+For a mass-based conversion, the release uses
+
+\[
+Q_{\mathrm{crude}}=7.32\frac{m}{1000}
+\quad\text{barrels}.
+\]
+
+The factor is the average-specific-gravity conversion in the
+\href{https://unstats.un.org/unsd/energy/yearbook/conversion.htm}{UNSD
+Energy Statistics Yearbook conversion table}. It is a common conversion
+convention, not a measured density for every grade, country, or
+shipment. A direct liquid volume, where accepted upstream, would instead
+convert as \(Q=v/c_b\).
+
+\subsubsection{LNG}\label{lng}
+
+The release uses a liquid-density assumption of
+
+\[
+\rho_{\mathrm{LNG}}=450\ \text{kg}/\text{m}^3.
+\]
+
+For a mass-based conversion,
+
+\[
+Q_{\mathrm{LNG}}=\frac{m}{\rho_{\mathrm{LNG}}c_b}
+\quad\text{liquid barrels}.
+\]
+
+Under this assumption, one tonne corresponds to about \textbf{13.97736
+liquid barrels}. This density is a modeling assumption recorded in the
+release. It should not be interpreted as a common measured density for
+every LNG cargo.
+
+The optimizer uses \textbf{million barrels}, so the quantities above are
+divided by \(10^6\). A value of 10 in an LNG panel means 10 million
+liquid barrels. It does not mean 10 million barrels of oil equivalent,
+nor a standard-temperature gas volume. No calorific-value conversion is
+performed. Crude and LNG volumes should therefore not be added into a
+single energy total. Pipeline gas is outside the model.
+
+\subsubsection{What a density sensitivity can
+establish}\label{what-a-density-sensitivity-can-establish}
+
+For a flow converted entirely from mass, changing LNG density from
+\(\rho_0\) to \(\rho_1\) multiplies its liquid volume by
+\(\rho_0/\rho_1\). That effect concerns the units and physical-volume
+assumption.
+
+If every entry of one model panel is multiplied by the same positive
+factor, supply, demand, capacities, optimal service, and absolute
+shortfall scale by that factor. The percentage loss and service
+fractions stay unchanged in the mathematical model. This follows by
+scaling every feasible allocation by the same factor. The minimum-change
+objective scales by the same factor as well.
+
+That invariance does not justify ignoring conversion uncertainty. A
+revision that changes only some flows, changes the quantity-selection
+rule, or changes which records are accepted can alter country shares,
+topology, and percentage losses. Such a revision requires rebuilding the
+panel and rerunning the model.
+
+\subsection{4. A zero and an unknown answer different
+questions}\label{a-zero-and-an-unknown-answer-different-questions}
+
+The historical data store six observation states. The \texttt{status}
+string is indexed in row-major order. With source index \(i\), target
+index \(j\), and \(n_J\) target identities, the position is \(i n_J+j\).
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Stored status
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Meaning
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Usable in a historical change?
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{0} & Unobserved reporter or quantity & No \\
+\texttt{1} & No recorded trade under an eligible reporter & Yes, as zero
+within that reporting scope \\
+\texttt{2} & Observed positive quantity under an eligible reporter &
+Yes \\
+\texttt{3} & Trade recorded, quantity unavailable & No \\
+\texttt{4} & Observed quantity, reporter below the coverage threshold &
+No \\
+\texttt{5} & Self pair, excluded & No \\
+\end{longtable}
+
+Status \texttt{1} means no bilateral trade was recorded under the
+eligible reporting scope. It is not proof that the physical trade was
+exactly zero. Status \texttt{3} means trade is recorded but a usable
+quantity is unavailable. Relabeling the latter as zero would create
+spurious disappearances and distort both country totals and flow
+changes.
+
+The observed-history object stores positive usable flows in a sparse
+\texttt{edges} list and stores the observation state separately. An
+omitted sparse edge must be interpreted together with its status.
+Absence from the edge list alone is not sufficient evidence for an
+observed zero.
+
+\subsubsection{The numerical baseline and its observation
+mask}\label{the-numerical-baseline-and-its-observation-mask}
+
+Each scenario panel has two aligned matrices:
+
+\[
+B_{ij}\geq 0,
+\qquad
+M_{ij}\in\{0,1\}.
+\]
+
+\(B\) is the numerical reference used in optimization. \(M\), stored as
+\texttt{usable}, says whether the baseline is usable as an observation.
+The solver's supply and demand totals are sums of \(B\). An unknown pair
+has a zero numerical reference in this bundle, but its observation mask
+remains false.
+
+This distinction matters under complete candidate routes. A hypothetical
+new candidate can carry modeled flow even when its observed baseline is
+unknown. The interface and exports retain a blank observed baseline and
+observed change. They can still provide a numerical model reference and
+model adjustment. This is a modeling convention for the objective, not
+an imputation of the missing observation.
+
+\subsection{5. What ``every country pair''
+means}\label{what-every-country-pair-means}
+
+The catalogue has
+
+\[
+254\cdot253=64{,}262
+\]
+
+directed non-self pairs. The directory export contains all
+\(254^2=64{,}516\) ordered pairs, including 254 explicitly excluded self
+pairs. Direction matters: exporter \(a\) to importer \(b\) differs from
+exporter \(b\) to importer \(a\).
+
+The directory classifies each pair in the following order, implemented
+by
+\href{https://stone-technologies.github.io/maritime_shock/docs/../pairs.js}{\texttt{describePair}}.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Directory state
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Required information
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Direct route scenario
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Recorded positive & Active roles, usable mask, positive \(B_{ij}\) &
+Available \\
+Known zero & Active roles, usable mask, zero \(B_{ij}\) & Available,
+with zero measured direct exposure \\
+Unknown baseline & Active roles, unusable mask & Unavailable \\
+Outside panel & Missing active exporter or importer role &
+Unavailable \\
+Self excluded & Same identity at both ends & Excluded \\
+\end{longtable}
+
+A known-zero corridor can be selected because its direct exposure is
+identified as zero within the measured scope. Closing it alone removes
+no baseline volume. An unknown corridor cannot be assigned the same
+interpretation: its direct exposure is not identified.
+
+\subsubsection{Pair coverage by
+baseline}\label{pair-coverage-by-baseline}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1111}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1481}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Product
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Year
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Positive
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Known zero
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Runnable pairs
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Unknown within active roles
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Complete non-self candidates
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Crude & 2021 & 822 & 5,148 & 5,970 & 34 & 6,004 \\
+Crude & 2025 & 778 & 4,953 & 5,731 & 33 & 5,764 \\
+LNG & 2021 & 274 & 1,215 & 1,489 & 4 & 1,493 \\
+LNG & 2025 & 302 & 1,439 & 1,741 & 4 & 1,745 \\
+\end{longtable}
+
+The complete candidate count is the number of non-self pairs between the
+selected exporter and importer roles. It includes unknown-baseline
+candidates, which explains why it exceeds the runnable direct-shock
+count. Neither count implies a feasible terminal, contract, vessel
+movement, or shipping lane for every candidate.
+
+The \textbf{complete pair matrix}, \textbf{complete candidate support},
+and \textbf{full country directory} are different objects. The matrix is
+a display of the selected role set. Complete support is an optimization
+assumption about allowable routes. The directory is a catalogue of all
+country pairs and their coverage states.
+
+\subsection{6. Historical comparisons use matched
+observations}\label{historical-comparisons-use-matched-observations}
+
+For years \(a\) and \(b\), define the comparison set
+
+\[
+\mathcal C_{a,b}
+=\{(i,j):\text{the pair has status 1 or 2 in both years}\}.
+\]
+
+The observed change is
+
+\[
+\Delta^{\mathrm{obs}}_{ij}=B^{(b)}_{ij}-B^{(a)}_{ij},
+\qquad (i,j)\in\mathcal C_{a,b}.
+\]
+
+Historical totals, country changes, new and closed links, and turnover
+use this same comparison set. A pair with a usable quantity in only one
+year can still display that year's quantity in the matrix, but its
+change remains unavailable. The implementation is \texttt{historical()}
+in
+\href{https://stone-technologies.github.io/maritime_shock/docs/../app.js}{\texttt{app.js}}.
+
+Two consequences follow. First, the comparison set can change when the
+selected years change. A total for 2021 when compared with 2022 need not
+equal the 2021 total when compared with 2025. Second, historical totals
+need not equal scenario totals because the scenario panels apply their
+own common 2021/2025 mask and active-source selection.
+
+``Newly recorded'' means positive in the later year and recorded zero in
+the earlier year on comparable observations. It does not establish when
+a commercial relationship began. An observed change spanning 2021 to
+2025 includes several years of adjustment and does not isolate the 2022
+crisis.
+
+\subsection{7. Why 2026 is not the annual scenario
+baseline}\label{why-2026-is-not-the-annual-scenario-baseline}
+
+The metadata reports September 2026 as the latest monthly period in the
+underlying work. Only five crude reporters and two LNG reporters were
+eligible in that month. A balanced January--July 2026 window covered 17
+crude importers, representing 58.36\% of baseline volume, and 14 LNG
+importers, representing 47.61\%.
+
+Those figures are saved coverage notes. The browser dataset does not
+include a complete monthly network for 2026 and the website does not
+extrapolate those partial observations into a full annual baseline. Its
+latest scenario baseline remains 2025. Refreshing the app's data
+requires a deliberate new preparation and release step.
+
+\subsection{8. A map is a schematic view of the same accounting
+network}\label{a-map-is-a-schematic-view-of-the-same-accounting-network}
+
+The geography comes from Natural Earth. Country anchor points are label
+points, not ports or terminals. Connections show directed country pairs
+and do not trace a vessel route, a canal passage, or a pipeline.
+Fourteen catalogue identities have no mapped coordinates in this
+release. They remain available in the catalogue, network, and tabular
+representations.
+
+Map filtering changes what is drawn. It does not remove a country or an
+arc from the optimization. A visually sparse map and an all-pairs matrix
+can therefore represent the same model solution. The
+\href{https://stone-technologies.github.io/maritime_shock/docs/../data/GEOGRAPHY_NOTICE.txt}{geography
+notice} records the source and public-domain status.
+
+\subsection{9. File structure and
+fields}\label{file-structure-and-fields}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Location in \texttt{energy-data.json}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Purpose
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{metadata} & Snapshot, years, scope, units, conversion
+assumptions, and partial monthly coverage \\
+\texttt{countries} & Numeric codes, names, ISO labels, regions,
+coordinate matches \\
+\texttt{products{[}product{]}.panels{[}year{]}} & Numerical scenario
+baseline and usable mask, source and target roles, row and column
+totals \\
+\texttt{products{[}product{]}.observed} & Annual sparse edge lists,
+observation states, eligible targets, and comparison rules \\
+\texttt{reference} & Saved calculation summaries used for comparison and
+review \\
+\end{longtable}
+
+The reference object contains 20 shock-summary rows, 1,456
+exporter-ranking rows, 400 headroom-sensitivity rows, 84
+joint-shock-curve rows, 12 observed-metric rows, and 720
+country-envelope rows. These saved outputs are useful numerical
+reference material. Their presence does not make them an independent
+historical forecast evaluation.
+
+\subsection{10. What can be reproduced from this
+release}\label{what-can-be-reproduced-from-this-release}
+
+The released browser data and code are sufficient to rerun the site's
+capacity scenarios, inspect the included masks, recompute the displayed
+historical comparisons, and export the resulting country and pair
+tables. A browser API credential is not required.
+
+The browser bundle does not contain the raw Comtrade responses, the
+original per-record quantity choices and flags, the complete
+reporter-selection calculations, or the script that constructed this
+exact saved snapshot. Its status legend refers to a reporter coverage
+threshold, but the numeric threshold and every upstream rejection
+decision cannot be recovered from this file alone. The conversion
+formulas above explain the recorded unit assumptions. They do not
+reconstruct which source quantity field was accepted for every
+individual record.
+
+Consequently, this release supports reproduction \textbf{from the saved
+analytical inputs onward}. Rebuilding the exact input snapshot from raw
+records requires the corresponding upstream preparation archive. A fresh
+retrieval from Comtrade can differ because the data vintage and
+reporting coverage may have changed. Reviewers should keep that
+distinction explicit when comparing a new extraction with this release.
+
+\newpage
+
+\section{Sensitivity and
+interpretation}\label{sensitivity-and-interpretation}
+
+A shock size alone does not describe network vulnerability. The same
+direct loss can be absorbed in one network and cause shortages in
+another, depending on reserve supply, bilateral access, and the
+importers competing for replacements. The Observatory measures these
+differences by repeatedly solving the same capacity model under
+explicitly varied assumptions.
+
+This document defines the output metrics before using them, explains the
+severity curves and headroom grid, and shows how to read flow changes in
+map, network, and matrix form. All formulas refer to one commodity and
+one annual panel. The underlying constraints and allocation priorities
+are defined in
+\href{https://stone-technologies.github.io/maritime_shock/docs/01-model-and-algorithms.pdf}{Model
+and algorithms}.
+
+\subsection{1. The quantities behind the headline
+results}\label{the-quantities-behind-the-headline-results}
+
+Let \(B_{ij}\) be the numerical baseline flow, \(D_j=\sum_iB_{ij}\) the
+importer target, and \(Y=\sum_jD_j\) the measured panel total. Let
+\(x^*_{ij}\) be the selected scenario allocation and
+\(F^*=\sum_{ij}x^*_{ij}\) its aggregate service. Define
+
+\[
+y_j=\sum_ix^*_{ij},\qquad
+\ell_j=\max\{0,D_j-y_j\},\qquad
+L=\max\{0,Y-F^*\}.
+\]
+
+The maximum with zero removes very small negative values caused by
+floating-point arithmetic. In the exact model, demand caps already imply
+nonnegative losses.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Metric
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Definition
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Interpretation
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Import service & \(100F^*/Y\) & Percentage of measured baseline imports
+that the model can serve \\
+Lost imports & \(L\) & Million barrels of the baseline target left
+unserved \\
+Loss percentage & \(100L/Y\) & Aggregate shortfall as a percentage of
+the selected panel \\
+Country shortfall & \(100\ell_j/D_j\) & Percentage of importer \(j\)'s
+own baseline target left unserved \\
+Direct exposure & \(A_{\mathrm{direct}}\) & Baseline volume directly
+restricted before adjustment \\
+Direct exposure percentage & \(100A_{\mathrm{direct}}/Y\) & Direct
+exposure as a percentage of the panel \\
+Recovery of direct loss &
+\(100(A_{\mathrm{direct}}-L)/A_{\mathrm{direct}}\) & Share of direct
+exposure absorbed by reallocation \\
+No-adjustment service & \(Y-A_{\mathrm{direct}}\) & Service retained if
+affected baseline flows are cut proportionally and nothing else
+changes \\
+Minimum service fraction & \(\alpha^*\) & Best proportional floor across
+importers at maximum aggregate service \\
+Worst-buyer loss & \(100(1-\alpha^*)\) & Loss corresponding to that
+optimized minimum service fraction \\
+\end{longtable}
+
+Recovery is defined only when direct exposure is positive above the
+solver's residual tolerance. The interface shows an unavailable value
+when the denominator is effectively zero. The numerical output clamps
+recovery to the range 0\% to 100\% to suppress roundoff beyond those
+limits.
+
+Recovery means that the model finds replacement or redirected volume. It
+does not mean that the supply disruption itself disappears, that the
+selected exporter resumes production, or that the replacement has no
+economic cost.
+
+\subsubsection{Direct exposure at country
+level}\label{direct-exposure-at-country-level}
+
+For selected supplier cuts \(H\),
+
+\[
+a_j=\sum_{i\in H}q_iB_{ij}.
+\]
+
+For a corridor from \(k\) to destinations \(T\),
+
+\[
+a_j=\begin{cases}qB_{kj},&j\in T,\\0,&j\notin T.\end{cases}
+\]
+
+Country direct exposure is \(100a_j/D_j\). Country final shortfall is
+\(100\ell_j/D_j\). These are different quantities. An exposed importer
+may replace much of its direct loss. An importer with little direct
+exposure may face a shortfall because it competes for replacement supply
+with others.
+
+The website counts a buyer as affected when
+
+\[
+\ell_j>\max\{10^{-7},D_j\times10^{-8}\}
+\]
+
+in million barrels. This threshold keeps numerical dust from increasing
+the displayed country count.
+
+\subsection{2. Separating supply shortage from route
+restrictions}\label{separating-supply-shortage-from-route-restrictions}
+
+Let \(\bar S_i\) be each exporter's scenario capacity. Ignoring the
+distribution of that supply, aggregate capacity alone implies the lower
+bound
+
+\[
+L_{\mathrm{supply}}=\max\left\{0,Y-\sum_i\bar S_i\right\}.
+\]
+
+The output field \texttt{supplyFloor} is this quantity. It is a lower
+bound on unavoidable loss from insufficient total volume.
+
+The field \texttt{additionalNetworkLoss} is
+
+\[
+L_{\mathrm{network}}=\max\{0,L-L_{\mathrm{supply}}\}.
+\]
+
+It captures loss above the aggregate supply floor under the chosen arc
+constraints. This residual can include limited bilateral access,
+corridor restrictions, and the exclusion of domestic self-pairs. It
+should not be attributed to one physical shipping bottleneck without
+additional evidence.
+
+The main interface also compares existing routes with complete
+candidates. Let \(L_E\) and \(L_C\) be their respective aggregate
+losses. The routing penalty is
+
+\[
+P_{\mathrm{routing}}=100\frac{L_E-L_C}{Y}.
+\]
+
+Its unit is percentage points. If the existing network loses 4\% of the
+baseline and complete candidates lose 2.5\%, the routing penalty is 1.5
+percentage points. It is not 1.5\% of the existing-network loss.
+
+The complete-route calculation preserves the scenario's supply limits,
+importer caps, self-pair exclusion, and selected corridor restrictions.
+Therefore \(L_C\) can exceed the aggregate supply floor. The routing
+penalty isolates the cost of retaining existing bilateral support and
+its expansion limits relative to that particular complete-candidate
+benchmark.
+
+For the supported scenarios, the following bounds provide a useful
+interpretation:
+
+\[
+L_{\mathrm{supply}}\leq L_C\leq L_E\leq A_{\mathrm{direct}}.
+\]
+
+The last inequality follows from the feasible no-adjustment allocation.
+The ordering of \(L_C\) and \(L_E\) follows from inclusion of the
+existing feasible set in the complete feasible set. These are model
+bounds, subject to numerical tolerance.
+
+\subsection{3. Reading the severity
+curve}\label{reading-the-severity-curve}
+
+The horizontal axis is a cut fraction \(q\in[0,1]\). The vertical axis
+is
+
+\[
+\lambda(q)=100\frac{L(q)}{Y}.
+\]
+
+The curve keeps the selected product, year, reserve allowance, route
+expansion, and selected identities fixed. It changes the cut from no
+reduction to full outage. Existing and complete-route curves are shown
+together.
+
+For a single supplier, \(q\) reduces that supplier's availability. For a
+corridor, \(q\) reduces the selected route capacities. For a joint
+supplier scenario, the curve applies the same \(q\) to every selected
+supplier. It traces a common-cut path through a multidimensional
+scenario space.
+
+If the main scenario uses unequal supplier cuts, such as 50\% and 25\%,
+its result is not a point on the common-cut curve. The interface omits
+the current-scenario marker in that case. The main allocation still uses
+the distinct entered cuts.
+
+\subsubsection{Monotonicity and kinks}\label{monotonicity-and-kinks}
+
+As \(q\) increases, every affected capacity weakly decreases. No
+capacity increases. Consequently \(F^*(q)\) cannot rise and \(L(q)\)
+cannot fall.
+
+For a fixed network, each cut capacity is an affine function of \(q\).
+Maximum flow is the minimum of those cut capacities. Thus \(F^*(q)\) is
+piecewise linear and concave, while \(L(q)=Y-F^*(q)\) is piecewise
+linear and convex. A kink marks a change in the minimum cut that limits
+service. It does not by itself identify an event date, a price jump, or
+a change in political behavior.
+
+\subsubsection{Exact single-supplier
+formula}\label{exact-single-supplier-formula}
+
+A single supplier shock changes only one source arc, with capacity
+\((1-q)S_k\). Every cut either contains that varying arc or does not.
+Cuts that contain it all have the same slope \(-S_k\). The demand cut
+has capacity \(Y\), and the baseline is feasible at \(q=0\).
+
+If \(L_1=L(1)\) is the loss at a full outage, the entire single-supplier
+loss curve is
+
+\[
+L(q)=\max\{0,L_1-(1-q)S_k\}.
+\]
+
+The solver obtains \(L_1\) from a full-outage maximum-flow calculation
+and evaluates this formula for the displayed points. It does this
+separately for existing and complete routes. The exact curve is a hinge:
+an initial region of full service followed, if necessary, by a linear
+increase in loss.
+
+The absorption threshold is
+
+\[
+q_0=\max\left\{0,\min\left\{1,1-\frac{L_1}{S_k}\right\}\right\}.
+\]
+
+For cuts up to \(q_0\), the allowed adjustments can preserve every
+import target. Beyond it, each additional unit of removed supplier
+availability causes an equal unit of aggregate service loss in this
+specific single-source model. If the full outage is absorbable,
+\(L_1=0\) and \(q_0=1\).
+
+This formula relies on fixed routes and other capacities along the
+curve. It does not apply unchanged to a model that opens terminals at a
+threshold, increases spare capacity in response to higher prices, or
+changes demand as the shock grows.
+
+\subsubsection{Joint suppliers and
+corridors}\label{joint-suppliers-and-corridors}
+
+A joint shock changes several source arcs. A corridor shock changes
+several bilateral arcs, or one bilateral arc in a pair scenario.
+Different cuts can contain different subsets of those arcs, so the curve
+can have multiple slopes and kinks.
+
+The implementation solves the primary maximum-flow problem at the
+requested severity points. The default grid has 40 intervals. The
+selected cut values and the separately computed absorption thresholds
+are added to the grid. The public solver accepts 10 to 200 curve
+intervals.
+
+When full-outage loss exceeds \(Y\times10^{-11}\), the threshold is
+located using 38 bisection steps with full service defined by a loss no
+greater than that same numerical tolerance. If the full outage has no
+material loss, the threshold is one. These are numerical threshold
+calculations, not estimates of a physical failure probability.
+
+\subsection{4. Three summary shock
+metrics}\label{three-summary-shock-metrics}
+
+\subsubsection{4.1 Absorption threshold}\label{absorption-threshold}
+
+The absorption threshold is
+
+\[
+q_0=\sup\{q\in[0,1]:L(q)=0\}.
+\]
+
+A larger \(q_0\) means the stated flexibility can absorb a larger cut
+before any baseline import target is left unserved. The threshold
+depends on the chosen product, panel, identities, support mode, and
+headroom assumptions. It is not a permanent attribute of a country.
+
+A threshold of 40\% means the model can preserve the panel's baseline
+import targets through a 40\% cut along the stated severity path. It
+does not say that a 40\% disruption would have no price, welfare,
+inventory, or transport-cost effect.
+
+\subsubsection{4.2 Full-outage loss}\label{full-outage-loss}
+
+The full-outage loss is
+
+\[
+\lambda(1)=100\frac{L(1)}{Y}.
+\]
+
+It measures the service loss after fully removing the selected supplier
+availability or closing the selected corridor. The denominator is the
+whole measured import panel, not the selected exporter's volume or the
+affected buyer's imports.
+
+For a bilateral closure, a small panel-wide loss can coexist with a
+large shortfall for the selected importer. Both denominators should be
+reported when the country-level consequence matters.
+
+\subsubsection{4.3 Integrated stress}\label{integrated-stress}
+
+Integrated stress is the area under the percentage-loss curve over the
+unit severity interval:
+
+\[
+\mathcal I=\int_0^1\lambda(q)\,dq.
+\]
+
+Because \(q\) is a fraction, the numerical value is an average
+percentage loss across uniformly weighted severity levels. The
+application does not assign probabilities to those severities. Calling
+\(\mathcal I\) an expected loss would require a separate probability
+model.
+
+For a single supplier, the exact hinge gives
+
+\[
+\mathcal I=\frac{50L_1(1-q_0)}{Y}.
+\]
+
+This is the area of the triangular loss region. A late threshold and a
+moderate full-outage loss produce a smaller integrated stress than an
+early threshold with the same terminal loss.
+
+For joint suppliers and corridors, the implementation uses trapezoidal
+integration:
+
+\[
+\widehat{\mathcal I}=\sum_{a=1}^{M}(q_a-q_{a-1})
+\frac{\lambda(q_a)+\lambda(q_{a-1})}{2}.
+\]
+
+The numerical integration uses all displayed points, including inserted
+thresholds. If every kink is represented, it is exact. Otherwise, linear
+interpolation across a convex kink lies above the true curve, so the
+trapezoidal value can slightly overstate the integral, apart from
+numerical solve error. Increasing the grid density can assess the size
+of this approximation. The output records the integration method.
+
+\subsection{5. Replacement supply and route
+expansion}\label{replacement-supply-and-route-expansion}
+
+The headroom grid varies two assumptions while retaining the selected
+shock:
+
+\[
+(h,r)\longmapsto100\frac{L(h,r)}{Y}.
+\]
+
+The displayed rows use replacement supply allowances of 0\%, 5\%, 10\%,
+and 20\%. Columns use link expansion allowances of 0\%, 25\%, 50\%, and
+100\%.
+
+Increasing \(h\) relaxes capacities of exporters eligible for headroom.
+Increasing \(r\) relaxes unrestricted existing bilateral capacities.
+Both changes weakly enlarge the feasible set, so neither should increase
+aggregate loss. Plateaus are meaningful: a lever may have no benefit
+until another constraint is relaxed, or the existing bottleneck may
+already lie elsewhere.
+
+Under complete routes, \(r\) is absent from the capacity definition. All
+grid columns are therefore identical. This is a direct consequence of
+the benchmark, not an indication that the slider failed.
+
+The grid keeps the actual entered shock magnitudes. For a joint scenario
+with unequal cuts, it retains both distinct cuts. This differs from the
+common-cut severity curve.
+
+\subsubsection{Interpreting
+improvements}\label{interpreting-improvements}
+
+For two scenarios differing only in headroom, the improvement in service
+is
+
+\[
+\Delta F=F^*(h_2,r_2)-F^*(h_1,r_1).
+\]
+
+An associated loss reduction in percentage points is \(100\Delta F/Y\).
+Comparing this benefit with a cost of reserve supply, terminal capacity,
+or contracts would require an external cost model. The app does not
+estimate those costs.
+
+A sensitivity exercise should vary assumptions that are uncertain,
+rather than selecting only the values that produce a preferred result.
+If a conclusion changes substantially between 5\% and 10\% reserve
+supply, that dependence is part of the finding.
+
+\subsection{6. Exporter rankings}\label{exporter-rankings}
+
+The ranking applies a separate 50\% cut to each active exporter, one at
+a time, while retaining the current product, year, reserve allowance,
+expansion allowance, and route mode. It ranks by aggregate loss
+percentage, using direct loss as a secondary ordering when losses tie.
+The interface shows up to seven exporters with positive material loss.
+
+The ranking is not a list of the largest exporters. Size affects direct
+exposure, while substitutability and network access affect how much of
+that exposure remains unserved.
+
+It is also not the ranking of countries most likely to experience a
+disruption. The application has no event-probability model. The ranking
+answers a controlled comparison: which single 50\% supplier reductions
+create the largest service losses under the same specified flexibility?
+
+When the current main scenario is a corridor restriction, the ranking
+still uses individual supplier cuts. The ranking caption identifies this
+separate experiment.
+
+\subsection{7. Bilateral flow changes}\label{bilateral-flow-changes}
+
+For a known baseline pair, define
+
+\[
+\Delta_{ij}=x^*_{ij}-B_{ij}.
+\]
+
+A positive value is an increase in allocated flow. A negative value is a
+decrease. The quantity is in million barrels of the selected product.
+
+The flow table reports baseline, allocated flow, and change. It is
+ordered by the magnitude of change. Selecting a country restricts the
+view to its connected links. This is a view restriction, not an
+additional optimization constraint.
+
+On an unknown-baseline candidate, the numerical solver still uses its
+reference value in the optimization, but the interface displays the
+baseline as unknown and describes the result as a hypothetical
+allocation. Its observed change is not estimated.
+
+\subsubsection{Gross additions, reductions, and net
+loss}\label{gross-additions-reductions-and-net-loss}
+
+The output includes gross positive reallocation
+
+\[
+R^+=\sum_{ij}\max\{\Delta_{ij},0\}
+\]
+
+and total absolute change
+
+\[
+C=\sum_{ij}|\Delta_{ij}|.
+\]
+
+If \(R^-=\sum_{ij}\max\{-\Delta_{ij},0\}\), then
+
+\[
+R^- - R^+=L,\qquad C=L+2R^+.
+\]
+
+The distinction matters. Gross bilateral movement can be large even when
+aggregate loss is small. A network may preserve almost all imports only
+by making substantial changes to counterparties.
+
+These flows are country-to-country annual allocations. A reduction from
+one pair and an increase on another do not identify the same physical
+cargo changing destination. No vessel-level tracking or transshipment
+inference is present.
+
+\subsection{8. Map, network, and complete
+matrix}\label{map-network-and-complete-matrix}
+
+The three views represent the same selected allocation or observed
+comparison.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+View
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What it shows
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What to watch
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Map & Directed links anchored at country label points & The curves are
+schematic country connections, not shipping lanes \\
+Circular network & The same active links without geographic overlap &
+Every statistical area can appear, including areas without map
+coordinates \\
+Complete pair matrix & Every source-by-buyer combination in the selected
+panel & Rows export and columns import, with separate styles for unknown
+and self-pairs \\
+\end{longtable}
+
+For known quantities, green marks increases, rust dashed lines mark
+decreases, and a muted line marks negligible change. The matrix uses
+green and rust for signed changes, gray for unknown or incomparable
+entries, pale cells for no recorded change, and ink for excluded
+self-pairs. Hovering or selecting an item gives the underlying values.
+
+Line width and matrix color intensity use nonlinear display scaling to
+keep very different volumes visible together. They are not proportional
+measurement scales. Use the table or exported data for exact
+comparisons.
+
+The default link limit emphasizes the largest changes. Choosing all
+links retains every active link in that view. Display filters do not
+alter the model, its sensitivity calculations, or the full exports.
+
+\subsubsection{Three meanings of
+complete}\label{three-meanings-of-complete}
+
+The word complete has different meanings in different parts of the app:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{All active links} means the network drawing includes every
+  link with baseline or allocated flow above the display tolerance. It
+  is still a sparse graph when many possible pairs have no active flow.
+\item
+  \textbf{Complete pair matrix} means every exporter-importer
+  combination in the selected panel is represented, including zero,
+  unknown, and excluded entries.
+\item
+  \textbf{Complete candidate routes} means the optimization permits
+  every non-self exporter-importer candidate in the selected roles,
+  subject to supply, demand, and corridor capacities.
+\end{enumerate}
+
+The full country directory is broader than all three. It includes every
+ordered country and statistical-area pair in the catalog, while
+recording which roles and quantities are actually supported by a
+selected panel. Catalog coverage does not imply that every listed pair
+has sufficient data for a direct shock estimate.
+
+A country shown as both an exporter and an importer is one visual node
+but has two separate roles in the optimization. Apparent paths through
+that visual node do not establish a physically feasible transit route.
+
+\subsection{9. Country ranges and concentration of
+loss}\label{country-ranges-and-concentration-of-loss}
+
+The country inspector shows the selected allocation and a separate
+interval of possible shortfalls at the same maximum aggregate service.
+The interval is calculated before the proportional fairness rule. It
+demonstrates how much of a country's outcome is determined by capacities
+and how much depends on allocation priorities.
+
+A narrow interval means the aggregate optimum leaves little scope to
+change that country's service. A wide interval means the country result
+depends materially on how scarce volume is assigned. The stage-2 and
+stage-3 rules select one point inside those structural possibilities.
+
+The interval endpoints are not jointly attainable across all countries
+in general. Giving every importer its favorable endpoint can exceed
+available supply. The intervals also do not account for errors in trade
+quantities, uncertainty about spare capacity, or unknown physical
+restrictions.
+
+For reviewing an exported scenario, a useful additional statistic is
+each importer's contribution to aggregate loss:
+
+\[
+\pi_j=\frac{\ell_j}{L},\qquad L>0.
+\]
+
+This separates proportional country severity from system contribution. A
+small importer can have a high own-country shortfall percentage and
+still account for a small share of total unserved volume. The app
+displays the underlying quantities, but \(\pi_j\) is an additional
+calculation rather than a separate headline card.
+
+\subsection{10. Sensitivity from cuts and flow
+graphs}\label{sensitivity-from-cuts-and-flow-graphs}
+
+The returned minimum cut provides a direct link between network
+structure and marginal service. If one cut remains uniquely limiting
+over a small capacity change, then
+
+\[
+\frac{dF^*}{d\theta}=\sum_{a\in\delta^+(W^*)}\frac{dc_a}{d\theta}.
+\]
+
+Only capacities crossing the active cut contribute to this local
+derivative. At a kink, more than one cut can be active and a single
+derivative may not exist.
+
+For one supplier, this produces the exact hinge behavior. Before the
+absorption threshold, increasing the cut can leave service unchanged.
+After the threshold, loss rises with slope \(S_k\) in volume per unit
+cut fraction. For several suppliers or corridor arcs, the local slope is
+the sum of the affected capacities crossing the active cut, with the
+appropriate baseline coefficients.
+
+A marginal service value has units of barrels served per barrel of added
+capacity. It is not a monetary shadow price. Converting it into an
+investment value requires prices, costs, duration, and an economic
+objective outside this demo.
+
+\subsubsection{A practical graph-based
+review}\label{a-practical-graph-based-review}
+
+A useful sequence is to read the cut alongside the flow changes:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Identify the arcs crossing the minimum cut and their types.
+\item
+  Inspect which candidate replacements gain volume in the selected
+  allocation.
+\item
+  Check whether relevant exporter capacities or route capacities remain
+  binding.
+\item
+  Increase one capacity assumption and resolve the scenario.
+\item
+  Confirm whether service improves and whether the limiting cut changes.
+\end{enumerate}
+
+A visually prominent edge need not be the best place to add capacity. A
+small route can be decisive if it crosses the active cut, while adding
+capacity to a large nonlimiting route can leave aggregate service
+unchanged. Conversely, membership in one returned cut is not proof that
+a single arc expansion will improve service if another equally small cut
+remains limiting.
+
+The interface exposes a global \(h\) and \(r\), rather than a separate
+capacity slider for every edge. Fine-grained investments therefore
+require an extension to the model inputs. The current cut and flow
+exports can guide which extensions deserve examination.
+
+\subsection{11. Joint shocks and
+interaction}\label{joint-shocks-and-interaction}
+
+Joint supplier losses can be more damaging than a naive sum of separate
+losses because both suppliers may draw on the same substitutes. However,
+the selected-supplier set also determines eligibility for reserve
+headroom. A selected supplier at a zero cut receives capacity \(S_i\),
+while an unselected supplier receives \((1+h)S_i\).
+
+To isolate a joint interaction cleanly, retain the same selected set
+\(H=\{a,b\}\) and evaluate four cases:
+
+\[
+\mathcal J=L(q_a,q_b)-L(q_a,0)-L(0,q_b)+L(0,0).
+\]
+
+All four cases must use the same panel, route assumptions, and headroom
+convention. Positive \(\mathcal J\) means the joint scenario adds loss
+beyond the two separate increments relative to that matched reference.
+This four-case statistic is not currently a displayed card, but it can
+be calculated from four scenario exports using the two-supplier
+controls.
+
+Simply subtracting two single-supplier runs from a joint run can mix
+interaction with the change in which countries are eligible for reserve
+supply. Reporting the reference construction avoids that ambiguity.
+
+The app's common-cut curve provides another useful comparison,
+\(L(q,q)\), but it does not represent all asymmetric combinations. A
+joint surface over \((q_a,q_b)\) would be an additional sensitivity
+calculation.
+
+\subsection{12. Observed changes are a separate
+calculation}\label{observed-changes-are-a-separate-calculation}
+
+Observed mode compares two annual UN Comtrade matrices. It does not show
+the optimization result, and it does not assign the observed change to a
+particular shock.
+
+Let \(Q^a_{ij}\) and \(Q^b_{ij}\) be quantities in the two years. The
+comparison includes only pairs whose quantities and reporter scope are
+usable in both years. Call that matched set \(M\). Then
+
+\[
+V_a=\sum_{(i,j)\in M}Q^a_{ij},\qquad
+V_b=\sum_{(i,j)\in M}Q^b_{ij},
+\]
+
+\[
+\Delta^{\mathrm{obs}}_{ij}=Q^b_{ij}-Q^a_{ij},\qquad (i,j)\in M.
+\]
+
+A missing or rejected quantity remains unknown. If only one year has a
+usable quantity, that year's value is retained in the exported pair
+record, but the difference is not calculated and the pair does not enter
+matched totals.
+
+\subsubsection{Share turnover}\label{share-turnover}
+
+For positive matched totals, define normalized pair shares
+
+\[
+p^a_{ij}=\frac{Q^a_{ij}}{V_a},\qquad
+p^b_{ij}=\frac{Q^b_{ij}}{V_b}.
+\]
+
+Share turnover is
+
+\[
+T=\frac{100}{2}\sum_{(i,j)\in M}|p^b_{ij}-p^a_{ij}|.
+\]
+
+It measures the change in bilateral composition after normalizing away
+the difference in aggregate volume. Its range is 0\% to 100\% when both
+share vectors are defined. Zero means unchanged composition, while 100\%
+means disjoint positive support.
+
+The implementation includes a division-by-zero guard for empty totals.
+The probability-share interpretation requires positive totals in both
+years. An empty matched period should be treated as a coverage
+limitation rather than a meaningful turnover comparison.
+
+\subsubsection{Volume change intensity}\label{volume-change-intensity}
+
+Volume change intensity is
+
+\[
+V=100\frac{\sum_{(i,j)\in M}|Q^b_{ij}-Q^a_{ij}|}{V_a+V_b}.
+\]
+
+It differs from share turnover because it retains changes in total
+volume. It is bounded between 0\% and 100\% for nonnegative quantities
+and positive combined volume. If every route doubles, share turnover is
+zero while volume change intensity is positive.
+
+\subsubsection{Newly recorded and closed
+links}\label{newly-recorded-and-closed-links}
+
+A newly recorded link has a known zero in the earlier year and a
+positive quantity in the later year. A closed link has a positive
+earlier quantity and a known zero later quantity. These labels apply
+within the matched reporting scope. Unknown earlier trade is not
+relabeled as a newly created route.
+
+Changes between two annual observations combine all events that affected
+trade during that interval. They can reflect demand growth, prices,
+contracts, policy, reporting revisions, and supply changes. They are not
+a causal estimate of the Russia-Ukraine shock or of any single policy
+intervention.
+
+\subsection{13. Uncertainty, fit, and model
+scope}\label{uncertainty-fit-and-model-scope}
+
+The sensitivity curves answer what happens when assumptions change. They
+are not a statistical goodness-of-fit measure. Country allocation ranges
+answer how service can vary among aggregate-optimal allocations. They
+are not an uncertainty distribution over future trade.
+
+The current browser model uses fixed annual import targets. It cannot
+allocate an importer more than its baseline \(D_j\). If actual imports
+rise above that target, their growth is outside the feasible set by
+construction. Comparing such an observation directly with the scenario
+allocation mixes a change in demand targets with a test of reallocation
+capacity.
+
+A careful historical evaluation should state the comparison target
+first. Possible targets include aggregate loss relative to a fixed
+baseline, importer shares within a fixed cohort, changes in bilateral
+quantities, or shortages under an independently estimated demand
+scenario. They are different evaluation problems.
+
+For any chosen target, retain a clear separation between parameters
+estimated using the disruption episode and outcomes used to evaluate it.
+Revising \(h\), \(r\), or a behavioral extension until it matches one
+episode is calibration. Evidence of predictive value requires evaluation
+on observations not used to choose those adjustments.
+
+\subsubsection{Conversion sensitivity}\label{conversion-sensitivity}
+
+If every volume in one commodity panel is multiplied by the same
+positive factor \(c\), then its supply, demand, route capacities,
+feasible flows, and loss volumes all scale by \(c\). Percentage loss,
+recovery, routing penalty, country service fractions, and the absorption
+threshold remain unchanged in exact arithmetic.
+
+This explains why a uniform alternative density conversion changes the
+barrel totals but does not change the normalized network results.
+Pair-specific density or quality changes can alter the relative baseline
+structure and therefore can affect normalized results. The application
+does not estimate such pair-specific conversion factors.
+
+\subsubsection{Questions to ask when reporting a
+scenario}\label{questions-to-ask-when-reporting-a-scenario}
+
+A useful scenario statement gives the product and baseline year, the
+reporting scope, the exact supplier or corridor cut, the replacement
+supply and route expansion assumptions, and the route support mode. It
+then reports aggregate loss and the countries bearing that loss,
+followed by the sensitivity of the conclusion to the uncertain
+assumptions.
+
+The resulting statement is conditional: under this measured baseline and
+these capacities, this amount of service remains feasible. That wording
+preserves the distinction between a transparent capacity calculation and
+a forecast of how the market will actually respond.
+
+\subsection{Implementation map}\label{implementation-map-1}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Output
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Implementation
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Aggregate loss, direct exposure, and recovery & \texttt{summary} in
+\href{https://stone-technologies.github.io/maritime_shock/docs/../solver.js}{solver.js} \\
+Routing penalty and country results & \texttt{solveScenario} in
+\href{https://stone-technologies.github.io/maritime_shock/docs/../solver.js}{solver.js} \\
+Severity points, thresholds, and integrated stress &
+\texttt{sensitivityCurve} \\
+Headroom grid & \texttt{sensitivityGrid} \\
+Controlled exporter ranking & \texttt{rankSuppliers} \\
+Separate country allocation bounds & \texttt{countryEnvelopes} \\
+Observed turnover and volume change intensity & \texttt{historical} in
+\href{https://stone-technologies.github.io/maritime_shock/docs/../app.js}{app.js} \\
+Map, circular network, and matrix & \texttt{renderNetwork},
+\texttt{renderMatrix}, and \texttt{matrixData} \\
+Country and flow exports & \texttt{countryCSV}, \texttt{flowCSV}, and
+\texttt{exportJSON} \\
+\end{longtable}
+
+\newpage
+
+\section{Validation, error measures, and limits of
+interpretation}\label{validation-error-measures-and-limits-of-interpretation}
+
+The Observatory answers a conditional question: how much of a measured
+import target can a network serve after specified capacity restrictions?
+The model can be evaluated at several levels, and each requires
+different evidence. A correct solution of the optimization problem is
+necessary. It does not, by itself, establish that the capacity
+assumptions predict an actual crisis.
+
+\subsection{1. Three kinds of evidence}\label{three-kinds-of-evidence}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3333}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Question
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Appropriate comparison
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+What a positive result establishes
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Is the implementation numerically correct? & Feasibility,
+max-flow/min-cut equality, and independent optimization & The code
+solves the stated mathematical problem to the specified tolerance \\
+Does a model forecast trade accurately? & Predictions formed from an
+earlier information set against held-out observations & Predictive
+performance for the defined sample, horizon, and data vintage \\
+Would following a different allocation policy have improved outcomes? &
+A causal design or a structural counterfactual with defensible
+behavioral assumptions & A policy effect conditional on identification
+and model assumptions \\
+\end{longtable}
+
+The browser demo primarily belongs to the first category. Its historical
+view describes recorded changes. It does not fit the scenario parameters
+to those changes and does not expose a forecasting or causal-estimation
+routine.
+
+\subsection{2. Numerical quantities to
+check}\label{numerical-quantities-to-check}
+
+Use the notation in the
+\href{https://stone-technologies.github.io/maritime_shock/docs/01-model-and-algorithms.pdf}{model
+specification}. Let \(x_{ij}\) be the reported allocation, \(s_i\) the
+post-shock supply capacity, \(u_{ij}\) the route capacity, and \(D_j\)
+the baseline import target. Let \(F^*\) and \(\alpha^*\) be the first
+two optimal objective values.
+
+\subsubsection{Feasibility residual}\label{feasibility-residual}
+
+An absolute feasibility residual in million barrels is
+
+\[
+r_{\mathrm{feas}}
+=\max\left\{
+\max_{ij}(-x_{ij})_+,
+\max_{ij}(x_{ij}-u_{ij})_+,
+\max_i\left(\sum_jx_{ij}-s_i\right)_+,
+\max_j\left(\sum_ix_{ij}-D_j\right)_+
+\right\},
+\]
+
+where \((z)_+=\max(z,0)\). A corresponding relative residual divides by
+\(\max(1,Y)\), where \(Y=\sum_jD_j\). Reporting both prevents a tiny
+relative error on a large panel from obscuring its absolute scale.
+
+The chosen final allocation must also preserve the maximum service,
+
+\[
+r_F=\left|\sum_{ij}x_{ij}-F^*\right|,
+\]
+
+and satisfy the permitted fairness floor. The implementation relaxes the
+optimum minimum service fraction by \(10^{-9}\) before the final
+minimum-change problem. The correct numerical comparison uses that
+relaxation, rather than requiring equality to every last printed digit.
+
+\subsubsection{Flow-cut gap}\label{flow-cut-gap}
+
+For a source-to-sink cut \(C\), let \(\operatorname{cap}(C)\) be the sum
+of the capacities on its forward crossing arcs. The maximum-flow
+calculation supplies a residual-network cut. Its certificate is
+
+\[
+r_{\mathrm{cut}}=\left|F^*-\operatorname{cap}(C)\right|.
+\]
+
+Feasibility and a matching cut capacity certify the first objective up
+to numerical tolerance. They do not certify the fairness and
+minimum-change priorities. Those require separate checks.
+
+\subsubsection{Agreement with an independent
+solver}\label{agreement-with-an-independent-solver}
+
+Let \(F_{\mathrm{ref}}\), \(\alpha_{\mathrm{ref}}\), and
+\(L_{\mathrm{ref}}\) be independently solved objective values, with
+
+\[
+L(x)=\sum_{ij}|x_{ij}-B_{ij}|.
+\]
+
+Compare
+
+\[
+|F^*-F_{\mathrm{ref}}|,
+\qquad
+|\alpha^*-\alpha_{\mathrm{ref}}|,
+\qquad
+|L(x)-L_{\mathrm{ref}}|.
+\]
+
+The third comparison should impose the same total-service constraint and
+fairness relaxation as the browser calculation. Otherwise the solvers
+are solving slightly different final-stage problems.
+
+Two optimal allocations can have identical objective values and
+different individual edges. That is not necessarily an error. The model
+can have multiple optimal solutions, and its three priorities do not
+uniquely select every route. A review should compare feasibility,
+ordered objective values, country envelopes, and economically relevant
+aggregates before treating an elementwise difference as a failure.
+
+\subsection{3. Structural properties that a release should
+preserve}\label{structural-properties-that-a-release-should-preserve}
+
+These properties follow from the optimization model and provide useful
+checks across different scenario inputs.
+
+\textbf{No-disruption feasibility.} With nonnegative headroom and zero
+selected cut, the baseline is feasible. A corridor at zero cut is capped
+at its baseline quantity, which still permits the baseline. Maximum
+service should therefore equal \(Y\) within numerical tolerance.
+
+\textbf{Severity monotonicity.} Holding every other input fixed,
+increasing a supply or corridor cut weakens capacities. Maximum service
+cannot increase and aggregate loss cannot decrease.
+
+\textbf{Capacity monotonicity.} Holding the shock fixed, increasing
+replacement supply or ordinary route headroom cannot reduce maximum
+service. In complete-route mode, ordinary link expansion is not used, so
+changing that parameter should leave the model unchanged.
+
+\textbf{Complete-route dominance.} Complete candidates admit at least
+every feasible allocation on existing routes under the same supply,
+demand, and selected-corridor restrictions. The finite candidate bound
+is no smaller than a feasible flow can require after accounting for its
+exporter and importer capacities. Complete support therefore cannot
+produce a greater aggregate shortfall than existing support, apart from
+numerical tolerance.
+
+\textbf{Full-closure feasibility.} A fully closed route must carry zero
+modeled flow. A fully removed supplier must have zero total outgoing
+allocation.
+
+\textbf{Unknown-state preservation.} An unavailable observed quantity
+should remain unavailable in observed-baseline and observed-change
+exports. A numerical reference of zero used for optimization must not
+change its observation label.
+
+\textbf{Display invariance.} Map filters, the number of drawn edges,
+sorting, pagination, and zoom must not change any objective or exported
+full-network quantity.
+
+\textbf{Fresh-result integrity.} Changing a scenario invalidates its old
+allocation. The interface must not label or export an earlier allocation
+as the result for new settings while an asynchronous solve is pending.
+
+These are model and interface properties. Passing them establishes
+internal consistency under the saved data and inputs, not a probability
+that a historical outcome will fall within a particular range.
+
+\subsection{4. Reproducing the numerical
+review}\label{reproducing-the-numerical-review}
+
+The review scripts compare the released browser implementation with an
+independent linear-programming formulation using the saved panels. The
+browser implementation is in
+\href{https://stone-technologies.github.io/maritime_shock/docs/../solver.js}{\texttt{solver.js}}.
+The independent formulation is in
+\href{https://stone-technologies.github.io/maritime_shock/docs/reproduction/scripts/validate_reference.py}{\texttt{validate\_reference.py}},
+with browser cases exported by
+\href{https://stone-technologies.github.io/maritime_shock/docs/reproduction/scripts/export_cases.mjs}{\texttt{export\_cases.mjs}}.
+
+Install the separate review dependencies from
+\href{https://stone-technologies.github.io/maritime_shock/docs/reproduction/requirements-validation.txt}{\texttt{requirements-validation.txt}}.
+They are needed for the numerical review, not for running the website.
+The machine-readable result is
+\href{https://stone-technologies.github.io/maritime_shock/docs/reproduction/review/validation-results.json}{\texttt{review/validation-results.json}}.
+Keep that result with the exact source revision and input data when
+comparing releases.
+
+From the repository root, with Python and Node.js installed, run:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{python3} \AttributeTok{{-}m}\NormalTok{ pip install }\AttributeTok{{-}r}\NormalTok{ requirements{-}validation.txt}
+\ExtensionTok{python3}\NormalTok{ scripts/validate\_reference.py}
+\end{Highlighting}
+\end{Shaded}
+
+The Python script invokes the Node.js exporter, constructs sparse linear
+programs without importing the browser's capacity-building function, and
+solves them with SciPy's HiGHS interface. The report records the data
+and solver file hashes, software versions, tolerances, individual cases,
+and discrepancies.
+
+\subsubsection{Results for this release}\label{results-for-this-release}
+
+The numerical comparison includes 21 three-stage allocations: 17 cases
+using the saved country panels and four seeded small networks. It
+includes supplier cuts, a joint supplier cut, regional and bilateral
+restrictions, a known-zero corridor, complete candidates, and total
+supply loss. The review also compares 23 country-envelope calculations,
+50 severity/support points, and eight paired route-support cases.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4286}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5714}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Quantity compared
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Largest absolute discrepancy
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Maximum service & \(1.46\times10^{-11}\) million barrels \\
+Optimal minimum service fraction & \(1.66\times10^{-9}\) \\
+Minimum absolute flow change & \(2.99\times10^{-8}\) million barrels \\
+Primal feasibility and ordered-objective residual &
+\(1.79\times10^{-9}\) million barrels \\
+Flow-cut certificate & \(9.10\times10^{-12}\) million barrels \\
+\end{longtable}
+
+For scale, the maximum-service discrepancy is about 0.0000146 barrels
+and the absolute-flow-change discrepancy is about 0.0299 barrels. The
+volume comparisons use a tolerance of \(\max(10^{-6},2\times10^{-9}Y)\)
+million barrels, the fairness comparison uses \(2\times10^{-8}\), and
+the final absolute-change comparison uses ten times the volume
+tolerance. These are acceptance tolerances. The observed discrepancies
+in the table are substantially smaller.
+
+The recorded environment used Python 3.12.14, NumPy 2.3.5, SciPy 1.17.0,
+and Node.js 24.22.3. The cases passed under those settings. This is a
+reproducible check of numerical correspondence on the included cases. It
+is not an exhaustive proof for every possible input, and it does not
+measure historical predictive accuracy.
+
+The saved \texttt{reference} section of the browser dataset provides
+additional comparison values. Agreement with those values is a
+regression check against a prior computation. Independent formulations
+are stronger evidence because they do not merely repeat the same
+implementation.
+
+\subsection{5. Define prediction errors before reporting goodness of
+fit}\label{define-prediction-errors-before-reporting-goodness-of-fit}
+
+No forecast error below is a live output of the scenario monitor. These
+definitions specify how a separate historical predictive study should be
+reported.
+
+Let \(\mathcal T\) be a declared set of comparable evaluation cells. A
+cell might be an exporter-importer-year or an importer-month. For each
+\(k\in\mathcal T\), let \(y_k\geq0\) be the observed quantity,
+\(\widehat y_k\) the prediction made without access to that target, and
+
+\[
+e_k=\widehat y_k-y_k,
+\qquad n=|\mathcal T|.
+\]
+
+Positive error means overprediction. All models must use the same
+evaluation cells when their scores are compared.
+
+\subsubsection{Mean absolute error}\label{mean-absolute-error}
+
+\[
+\operatorname{MAE}=\frac{1}{n}\sum_{k\in\mathcal T}|e_k|.
+\]
+
+MAE is the average absolute volume error per evaluation cell. It has the
+same unit as the target. Its magnitude depends on whether the cell is a
+country-month or a bilateral annual flow.
+
+\subsubsection{Root mean squared error}\label{root-mean-squared-error}
+
+\[
+\operatorname{RMSE}
+=\sqrt{\frac{1}{n}\sum_{k\in\mathcal T}e_k^2}.
+\]
+
+RMSE also has volume units. Squaring makes it more sensitive than MAE to
+large misses. Reporting both helps distinguish a broad improvement from
+a few large failures.
+
+\subsubsection{Weighted absolute percentage
+error}\label{weighted-absolute-percentage-error}
+
+\[
+\operatorname{WAPE}
+=100\frac{\sum_{k\in\mathcal T}|e_k|}
+{\sum_{k\in\mathcal T}y_k}.
+\]
+
+WAPE expresses total absolute error as a percentage of total observed
+volume. It remains usable when some target cells are zero, provided
+total observed volume is positive. It is undefined when that denominator
+is zero.
+
+Pooled WAPE gives greater practical weight to large-volume countries and
+routes. A low pooled WAPE can coexist with large relative errors for
+smaller countries. Report per-country WAPE or another country-level
+distribution alongside it.
+
+\subsubsection{Signed volume bias}\label{signed-volume-bias}
+
+\[
+\operatorname{Bias}
+=100\frac{\sum_{k\in\mathcal T}e_k}
+{\sum_{k\in\mathcal T}y_k}.
+\]
+
+Bias records systematic overprediction or underprediction of total
+volume. Positive and negative errors can cancel. A bias near zero does
+not imply good bilateral or country fit.
+
+\subsubsection{Coefficient of
+determination}\label{coefficient-of-determination}
+
+With \(\bar y=n^{-1}\sum_ky_k\),
+
+\[
+R^2
+=1-\frac{\sum_ke_k^2}{\sum_k(y_k-\bar y)^2}.
+\]
+
+This definition is meaningful only when the observed targets have
+nonzero variance. An out-of-sample value can be negative. It compares
+squared error with the sample-mean reference used in the denominator. It
+should not be interpreted as a causal fraction explained or used as the
+only accuracy measure.
+
+\subsubsection{Bilateral composition
+error}\label{bilateral-composition-error}
+
+When totals are positive, define observed and predicted shares on the
+same evaluated cells,
+
+\[
+p_k=\frac{y_k}{\sum_\ell y_\ell},
+\qquad
+\widehat p_k=\frac{\widehat y_k}{\sum_\ell\widehat y_\ell}.
+\]
+
+Then
+
+\[
+E_{\mathrm{share}}
+=\frac{1}{2}\sum_k|\widehat p_k-p_k|.
+\]
+
+For nonnegative quantities this lies between zero and one. It measures
+disagreement in the distribution of trade, after removing the
+total-volume difference. It complements volume-error metrics. The
+historical view's share turnover has the same mathematical form for two
+observations, but is a descriptive change measure rather than a
+prediction error.
+
+\subsubsection{Direction-of-change
+accuracy}\label{direction-of-change-accuracy}
+
+If \(b_k\) is a pre-specified baseline, compare the signs of
+\(\widehat y_k-b_k\) and \(y_k-b_k\). Report the share of cases whose
+signs agree. A practical zero-change tolerance must be fixed in advance
+to avoid classifying numerical noise as a directional success or
+failure. Also report the size of the changes, because correct direction
+alone can conceal a very poor magnitude prediction.
+
+Avoid a plain mean absolute percentage error over individual bilateral
+cells when observed zeros are frequent. Terms of the form \(|e_k|/y_k\)
+are undefined at zero and can be dominated by very small denominators.
+Arbitrarily dropping those cells changes the evaluation sample.
+
+\subsection{6. Aggregation can conceal allocation
+error}\label{aggregation-can-conceal-allocation-error}
+
+For importer \(j\), define its observed and predicted total as
+\(y_j=\sum_i y_{ij}\) and \(\widehat y_j=\sum_i\widehat y_{ij}\). The
+triangle inequality gives
+
+\[
+\left|\sum_i(\widehat y_{ij}-y_{ij})\right|
+\leq\sum_i|\widehat y_{ij}-y_{ij}|.
+\]
+
+Thus a model can have a small country-total error while assigning trade
+to the wrong suppliers. A world-total error can be even smaller because
+errors cancel across countries as well.
+
+The reverse issue occurs in a conditional allocation exercise that
+imposes the realized importer totals as constraints. Its country totals
+match by construction. Their zero error is not forecast skill. Such an
+exercise should be evaluated on bilateral allocation and described as
+conditional on the supplied margins.
+
+For a serious review, report aggregate error, country-total error,
+bilateral error, and the distribution across countries. State the mask
+and denominator for every score. Do not compare a model scored on easy,
+well-reported countries with another scored on a broader or less
+complete sample.
+
+\subsection{7. A defensible 2022
+evaluation}\label{a-defensible-2022-evaluation}
+
+A retrospective study of the Russia-Ukraine disruption should
+distinguish three experiments.
+
+\subsubsection{A forecast made before the
+event}\label{a-forecast-made-before-the-event}
+
+Freeze the training period, country cohort, parameter-selection
+procedure, and usable information set before predicting the evaluation
+year or month. Compare against simple benchmarks such as unchanged
+prior-year trade or a seasonal lag. If a release delay is assumed,
+identify it explicitly and apply it to every input.
+
+This experiment asks whether a model predicts held-out trade better than
+the benchmarks. Using a recently revised historical database still makes
+it a retrospective exercise unless the actual historical release
+vintages are reconstructed.
+
+\subsubsection{A conditional
+reconstruction}\label{a-conditional-reconstruction}
+
+Supply realized exporter or importer totals and ask the model to
+allocate them across bilateral routes. This can reveal whether the route
+structure or allocation rule is useful. It does not test the ability to
+forecast the imposed totals.
+
+\subsubsection{A policy counterfactual}\label{a-policy-counterfactual}
+
+Ask what would happen under a different capacity or allocation policy.
+The Observatory supports this type of conditional capacity calculation.
+A comparison with observed trade still does not identify the benefit of
+implementing the policy. Actual outcomes can involve changes in prices,
+demand, inventories, contracts, infrastructure, and strategic behavior
+that the model does not represent.
+
+These experiments can complement each other, but their conclusions
+should remain separate.
+
+\subsection{8. Adjusting the model without fitting away the
+test}\label{adjusting-the-model-without-fitting-away-the-test}
+
+An error analysis is useful for revising the model. It becomes
+misleading if the same outcomes are repeatedly used both to choose the
+revision and to advertise its performance.
+
+A disciplined adjustment procedure is:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Fix the baseline specification and record its prediction errors on a
+  common mask.
+\item
+  Identify a concrete failure, such as persistent underprediction for
+  countries opening new import capacity or a mismatch concentrated
+  around a structural break.
+\item
+  Specify an ablation that addresses that mechanism. Examples include a
+  jump term, a separate capacity-opening indicator, or a mixed-integer
+  route-activation model.
+\item
+  Select parameters on a calibration period or through rolling
+  validation that respects information timing.
+\item
+  Freeze the resulting rule before a later evaluation period.
+\item
+  Report both the baseline and the ablation, including countries or
+  periods where the revision performs worse.
+\end{enumerate}
+
+A jump model requires a declared jump-detection rule and a clear account
+of when the trigger becomes observable. A binary route-activation
+variable requires defensible activation costs and capacity links. Adding
+integer variables does not inherently reduce forecast error. It changes
+the feasible decisions and may make calibration and computation more
+difficult.
+
+These extensions are research ablations. The released browser solver is
+continuous and contains neither a jump-estimation routine nor an
+integer-programming optimizer. Its replacement-supply and
+route-expansion controls are scenario assumptions, not coefficients
+estimated from the user's selected outcome.
+
+\subsection{9. Four different kinds of
+uncertainty}\label{four-different-kinds-of-uncertainty}
+
+\textbf{Measurement uncertainty} concerns reported trade, missing
+quantities, conversion assumptions, and the data vintage. It is
+addressed through alternative defensible data treatments and explicit
+coverage reporting.
+
+\textbf{Parameter uncertainty} concerns shock severity, spare supply,
+and route expansion. The sensitivity curves and grid vary these
+assumptions. They are deterministic scenario comparisons, not confidence
+bands.
+
+\textbf{Allocation uncertainty} concerns multiple maximum-service
+allocations. Country envelopes show what a country can receive across
+the first-stage optimal set. Their endpoints come from separate
+optimizations and cannot generally be attained simultaneously. They are
+not probabilities or statistical confidence intervals.
+
+\textbf{Structural uncertainty} concerns omitted mechanisms, such as
+prices, inventories, terminals, substitution, or dynamic adjustment. A
+narrow sensitivity range within the current model does not eliminate
+those omissions.
+
+A report should identify which of these four it is discussing. Combining
+them under a single unlabeled error bar would hide the interpretation.
+
+\subsection{10. What the results
+support}\label{what-the-results-support}
+
+The model supports comparisons such as:
+
+\begin{itemize}
+\tightlist
+\item
+  Under a stated supply reduction and capacity allowance, the measured
+  network can serve a specified fraction of its baseline imports.
+\item
+  Holding supply fixed, allowing complete candidate routes changes the
+  achievable total service by a specified amount.
+\item
+  A country has a narrow or wide range of feasible allocations at
+  maximum aggregate service.
+\item
+  A selected supplier or corridor becomes binding at a particular
+  severity under the current assumptions.
+\item
+  Recorded bilateral flows changed between two selected years on a
+  specified matched observation set.
+\end{itemize}
+
+It does not establish that an observed import decline was an involuntary
+shortage, that a map arc was a physical shipping route, that the
+selected allocation was historically attainable on the relevant date, or
+that implementing it would have produced a measured welfare gain.
+
+In particular, unchanged or fully recovered import volume can coexist
+with a large price shock. This release has no price objective or
+consumer-welfare measure. Its natural interpretation is a transparent
+capacity and allocation stress test, supported by descriptive trade
+evidence and numerical verification of the stated optimization.
+
+\newpage
+
+\section{Worked examples and user
+guide}\label{worked-examples-and-user-guide}
+
+The demo asks a conditional question: given a measured trade network and
+explicit limits on supply and bilateral trade, how much of the original
+import target can still be served after a disruption? Each result
+belongs to the selected commodity, annual baseline, reporting cohort,
+and scenario assumptions.
+
+This guide moves from a small example that can be checked by hand to the
+larger scenarios shipped with the application. The companion
+\href{https://stone-technologies.github.io/maritime_shock/docs/01-model-and-algorithms.pdf}{model
+document} gives the full optimization problem, while
+\href{https://stone-technologies.github.io/maritime_shock/docs/03-sensitivity-and-interpretation.pdf}{sensitivity
+and interpretation} defines the shock measures.
+
+\subsection{1. A small network that can be checked by
+hand}\label{a-small-network-that-can-be-checked-by-hand}
+
+Suppose two exporters, A and B, supply two importers, C and D. Let the
+baseline trade matrix be
+
+\[
+B=\begin{pmatrix}60&20\\0&20\end{pmatrix}.
+\]
+
+Rows are exporters and columns are importers. The units can be any
+consistent volume unit. Exporter totals are \(S_A=80\) and \(S_B=20\).
+Import targets are \(D_C=60\) and \(D_D=40\), so the total import target
+is \(Y=100\).
+
+Now cut A's supply by 50\%, allow B to supply 50\% above its baseline,
+and allow existing bilateral routes to expand by 50\%. The resulting
+supplier capacities are
+
+\[
+\bar S_A=40,\qquad \bar S_B=30.
+\]
+
+On the existing network, the route capacities are \(U_{AC}=90\),
+\(U_{AD}=30\), and \(U_{BD}=30\). The route B to C does not exist in
+this support. A route capacity of 90 does not give A 90 units of supply.
+All of A's outbound flows together must remain at most 40.
+
+\subsubsection{Maximum aggregate
+service}\label{maximum-aggregate-service}
+
+Total available supply is 70. Therefore no allocation can serve more
+than 70. The following allocation attains that bound:
+
+\[
+X_{\mathrm{existing}}=\begin{pmatrix}40&0\\0&30\end{pmatrix}.
+\]
+
+Thus \(F^*=70\) and the network loses 30 units of service. Importer C
+receives \(40/60=66.67\%\) of its target and D receives \(30/40=75\%\).
+
+\subsubsection{The fairness objective}\label{the-fairness-objective}
+
+C can receive only from A, so C cannot receive more than 40. This gives
+the upper bound \(\alpha\le40/60=2/3\) on the minimum buyer service
+fraction. The displayed allocation attains it. Once maximum throughput
+and that floor are imposed, the allocation above is forced in this small
+example.
+
+The minimum fraction is a policy choice. It protects the most severely
+rationed buyer in proportional terms. It does not represent a market
+price, a shipping contract, or an observed rationing agreement.
+
+\subsubsection{Complete candidate
+routes}\label{complete-candidate-routes}
+
+Allow B to supply C as a hypothetical candidate route. Available supply
+is still 70, so total service remains 70. However, proportional service
+of 70\% is now feasible:
+
+\[
+X_{\mathrm{complete}}=\begin{pmatrix}40&0\\2&28\end{pmatrix}.
+\]
+
+C receives 42 and D receives 28. Both receive 70\% of their targets. The
+complete network improves the minimum buyer fraction without changing
+aggregate service.
+
+This is why a zero routing penalty does not mean route access has no
+distributional effect. The routing penalty compares total service.
+Country outcomes and the allocation rule contain additional information.
+
+\subsubsection{Minimum adjustment and remaining
+ties}\label{minimum-adjustment-and-remaining-ties}
+
+For both matrices above,
+
+\[
+\sum_{ij}|X_{ij}-B_{ij}|=50.
+\]
+
+The complete-network allocation is not unique. For example, the matrix
+
+\[
+\widetilde X=\begin{pmatrix}32&8\\10&20\end{pmatrix}
+\]
+
+also serves 70, gives each importer 70\% service, and has absolute
+change 50. Two correct solvers can select different routes while
+agreeing on all three objective values. Route-by-route differences alone
+are therefore an inadequate test of numerical correctness.
+
+\subsubsection{Reading the shock
+measures}\label{reading-the-shock-measures}
+
+The direct disruption is \(0.5\times80=40\). The network ultimately
+loses 30, so it absorbs 10 of the 40 directly disrupted units. Recovery
+is
+
+\[
+100\left(1-\frac{30}{40}\right)=25\%.
+\]
+
+The supply-only lower bound on lost service is \(100-(40+30)=30\). Both
+supports attain it, so the routing penalty is zero. On the existing
+network, the minimum country service fraction is nevertheless lower than
+on the complete network.
+
+\subsection{2. Reproducing the shipped
+examples}\label{reproducing-the-shipped-examples}
+
+Run the following from the repository root:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{node}\NormalTok{ scripts/worked\_examples.mjs}
+\end{Highlighting}
+\end{Shaded}
+
+The script reads the saved snapshot and writes
+\texttt{review/worked-examples.json}. It calls the same numerical module
+as the browser. It does not need network access or a data-service
+credential. The independent Python comparison is a separate exercise
+described in
+\href{https://stone-technologies.github.io/maritime_shock/docs/04-validation-and-limits.pdf}{validation
+and limits}.
+
+The examples below use the 2025 annual baseline, 10\% replacement-supply
+headroom, 25\% expansion of existing routes, and existing-route support.
+Volumes are in millions of physical barrels within each product. LNG
+quantities refer to liquid LNG barrels.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1579}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2105}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Scenario
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Direct disruption
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Lost imports
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Loss as \% of panel imports
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Recovery
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+USA LNG supply reduced by 50\% & 485.935 & 144.899 & 3.105\% &
+70.181\% \\
+USA to France LNG route closed & 141.163 & 104.542 & 2.240\% &
+25.943\% \\
+Russian crude supply reduced by 50\% & 735.014 & 0.000 & 0.000\% &
+100.000\% \\
+USA and Qatar LNG supply each reduced by 50\% & 899.228 & 612.457 &
+13.125\% & 31.891\% \\
+\end{longtable}
+
+These figures are outputs of the stated capacity model. They describe
+the included reporting panel, rather than global production, global
+consumption, or actual crisis losses. A result for a 2025 baseline is
+not a prediction made before the 2022 crisis.
+
+\subsection{3. A 50\% USA LNG supply cut}\label{a-50-usa-lng-supply-cut}
+
+The LNG panel has a baseline import target of approximately 4,666.168
+million liquid barrels. A 50\% reduction in the USA's modeled supply
+directly removes 485.935 million barrels. The network serves about
+4,521.270 million barrels after adjustment, leaving a shortfall of
+144.899 million barrels.
+
+The interpretation is that replacement supply and permitted changes on
+existing routes absorb about 70.18\% of the direct exposure. The
+remaining shortfall is about 3.11\% of the panel's import target.
+
+Under complete candidate routes, the loss is approximately 2.497\% of
+the panel target. The difference is 0.608 percentage points. That
+difference measures the aggregate value of relaxing the existing-route
+support under the same modeled supplies and demands. It is not a
+monetary value, an estimate of a terminal investment's return, or a
+promise that the candidate routes could be established immediately.
+
+The severity curve first develops a shortfall at a cut of approximately
+35.09\%. A complete outage produces a loss of approximately 13.52\% of
+panel imports. The integrated stress measure is approximately 4.388
+percentage points of panel loss integrated over severity on \([0,1]\).
+It is an area under a conditional curve, not an expected loss unless a
+probability distribution over severities is supplied separately.
+
+The selected solution gives the least-served buyer a service fraction of
+approximately 89.62\%. A buyer's allocation range can be much wider than
+that selected outcome because the range is calculated before the
+fairness and minimum-change priorities are imposed. Those ranges are
+separate feasible extrema, not statistical confidence intervals.
+
+\subsection{4. Closing the USA to France LNG
+route}\label{closing-the-usa-to-france-lng-route}
+
+The baseline USA to France flow is approximately 141.163 million liquid
+barrels. France's total import target in the panel is approximately
+287.651 million barrels.
+
+Closing this route sets its capacity to zero. It does not remove the
+USA's supply from every other buyer. Exporters retain the specified
+supply headroom, and the remaining network can adjust subject to its
+route capacities.
+
+With existing routes, France receives approximately 183.109 million
+barrels. Its shortfall is 104.542 million barrels, or approximately
+36.343\% of its import target. The same loss is approximately 2.240\% of
+the entire LNG panel's target. These two percentages have different
+denominators and answer different questions.
+
+With complete candidate routes, the model can serve all panel import
+targets. The loss in the existing network is therefore attributable to
+its route constraints under the chosen supply assumptions. The result
+motivates examination of alternative supplier access. It does not
+identify an implementable shipment plan without information about
+terminals, vessels, contracts, product compatibility, timing, and costs.
+
+The route can absorb a reduction of approximately 25.94\% before
+aggregate service falls. At a zero corridor cut, the selected route is
+capped at its baseline, even when other existing routes have 25\%
+headroom. This convention matters when comparing a corridor experiment
+with a supplier experiment.
+
+\subsection{5. A Russian crude supply
+cut}\label{a-russian-crude-supply-cut}
+
+At a 50\% Russian supply cut, the 2025 crude panel remains fully served
+under the selected headroom assumptions. The model absorbs the directly
+disrupted 735.014 million barrels through the feasible network.
+
+This outcome does not imply that a real disruption would be costless.
+The model contains no prices, freight rates, voyage times, contract
+frictions, refinery constraints, inventories, or financial sanctions
+beyond the selected capacity restrictions. A feasible reallocation may
+be expensive, slow, or operationally unavailable.
+
+The existing-route severity curve starts losing service at a cut of
+approximately 71.96\%. That threshold is conditional on this annual
+panel and the 10\% supply and 25\% route assumptions. Changing either
+assumption can change the threshold. It should not be interpreted as an
+intrinsic resilience score for Russia or for the world oil market.
+
+\subsection{6. Joint USA and Qatar LNG
+disruption}\label{joint-usa-and-qatar-lng-disruption}
+
+The joint experiment cuts both selected suppliers by 50\%. It produces a
+modeled shortfall of approximately 612.457 million liquid barrels, or
+13.125\% of the panel target. Recovery falls to approximately 31.891\%
+of the direct disruption.
+
+The existing and complete supports have essentially the same aggregate
+loss in this example, up to floating-point error. Removing route
+restrictions therefore does not resolve the modeled aggregate shortage
+at this severity. The binding limitation is the available supply under
+the current assumptions.
+
+This comparison illustrates why a joint shock should be solved directly.
+Adding the losses from separate shocks generally fails because suppliers
+and routes share capacity and compete to serve the same buyers.
+
+The joint severity curve applies a common cut to both selected
+suppliers. If the main scenario instead uses unequal cuts, the displayed
+severity curve traces a different one-dimensional path through that
+two-dimensional shock space. The current main scenario remains defined
+by its own two cuts.
+
+\subsection{7. Moving through the
+website}\label{moving-through-the-website}
+
+\subsubsection{Choose the experiment}\label{choose-the-experiment}
+
+Select crude or LNG, then a scenario baseline of 2021 or 2025. The
+baseline fixes the included exporters, buyers, quantities, and import
+targets. The historical comparison view has annual observations for 2021
+through 2025, but the scenario solver is not available for every year in
+that interval.
+
+Choose a supply cut, country-pair restriction, or EU + UK corridor
+restriction. Supply cuts reduce a selected exporter's total available
+supply. Pair restrictions reduce one bilateral route. Regional
+restrictions reduce the selected exporter's routes into the listed EU +
+UK destinations. A second supplier can be selected for a joint supply
+shock.
+
+Set the cut, supply headroom, route expansion, and support. Committed
+control changes recompute the scenario automatically. \textbf{Run
+scenario} also recomputes explicitly and closes the controls on mobile.
+Pending calculations clear the previous result and disable export until
+a result for the current settings is available.
+
+\subsubsection{Inspect the same solution in three
+views}\label{inspect-the-same-solution-in-three-views}
+
+The map uses country label points. Its curved connections are schematic.
+They do not trace shipping lanes, pipelines, ports, straits, or vessel
+voyages.
+
+The circular network emphasizes connectivity and changes in bilateral
+flows. The complete matrix gives every displayed source-destination
+combination a position, including zeros and unavailable observations. A
+dense matrix is a complete representation of a set of pairs. It does not
+mean that every pair has positive flow or a usable observed baseline.
+
+The display control can show the largest changes or all links. This
+changes only the drawing. It does not remove variables from the
+optimization, change capacities, or truncate the downloads.
+
+Select a country or route to inspect its baseline, modeled allocation,
+and change. Green and rust colors distinguish increases and decreases.
+In complete-route scenarios, an allocated candidate may have an unknown
+observed baseline. The interface retains that distinction instead of
+reporting a measured gain from zero.
+
+\subsubsection{Use the country-pair
+directory}\label{use-the-country-pair-directory}
+
+The directory includes 254 country and statistical-area identifiers and
+64,262 ordered non-self pairs. The full directory CSV also includes the
+254 excluded self-pairs, for 64,516 rows. These identifiers are not
+interchangeable with ISO country codes. For example, the shipped trade
+panels use USA code 842 and France code 251.
+
+Only supported roles with known baseline quantities can be selected for
+a direct pair restriction. A known-zero route can be selected, but
+cutting its baseline capacity removes no measured direct flow. An
+unknown pair has no defensible numerical direct-exposure estimate. An
+outside-panel pair lacks one or both active model roles.
+
+The directory is deliberately broader than the runnable scenario set.
+This prevents country coverage from being mistaken for complete
+quantitative observation.
+
+\subsubsection{Explore sensitivity}\label{explore-sensitivity}
+
+Use the severity curve to compare progressively larger disruptions under
+the same headroom assumptions. The replacement-supply and
+route-expansion grid asks which capacity relaxation improves aggregate
+service at the selected cut. The exporter ranking applies a standardized
+50\% supply cut to one exporter at a time.
+
+The ranking is conditional on the panel, commodity, route support, and
+headroom. It is not a forecast of which exporter is most likely to be
+disrupted.
+
+\subsubsection{Compare recorded history}\label{compare-recorded-history}
+
+Switch to observed comparisons and choose two years. The application
+compares quantities on the common usable set of bilateral observations.
+A missing or rejected quantity remains unavailable. It is not relabeled
+as zero.
+
+An observed change between 2021 and a later year includes every force
+affecting trade over that interval. The displayed difference alone does
+not identify the effect of the war, a sanction, a price movement, or a
+model-guided policy.
+
+\subsubsection{Export and share}\label{export-and-share}
+
+Use \textbf{Copy link} to retain the selected scenario controls in the
+URL. A shared link reopens those settings and recomputes the scenario
+from the deployed snapshot. Reproducibility also depends on retaining
+that same snapshot and solver version.
+
+The JSON download contains assumptions, metrics, allocations, and
+interpretation metadata. CSV downloads provide country results, route
+flows, and a complete pair table. Unknown values remain blank or
+explicitly marked by status, rather than silently becoming measured
+zeros.
+
+When sharing a result, record the commodity, baseline year, scenario
+scope, selected source and destination identifiers, shock fractions,
+supply headroom, route expansion, support mode, snapshot timestamp, and
+model revision. This is the minimum information needed to interpret a
+scenario unambiguously.
+
+\subsection{8. Questions the demo can
+answer}\label{questions-the-demo-can-answer}
+
+The app can identify shortfalls that follow from its stated capacities,
+compare the value of broader route access, locate restrictive cuts, and
+show how results change with assumptions. It can also reveal how much a
+country's allocation depends on the selected distributional rule.
+
+A decision about actual shipments requires additional operational
+inputs. A forecast requires a time-indexed prediction model and
+evaluation on unseen periods. A claim that a policy would have improved
+the 2022 outcome requires a counterfactual design with identified
+treatment, outcomes, timing, and comparison assumptions. The current
+capacity model can inform those studies, but it does not by itself
+complete them.
+
+\newpage
+
+\section{Software, reproduction, and
+deployment}\label{software-reproduction-and-deployment}
+
+The application is a static website. The interface, saved dataset,
+numerical solver, geographic geometry, and documents are ordinary files.
+Scenario calculations run in the visitor's browser. No scenario is
+submitted to a server-side optimization service. Settings are encoded in
+the URL, so opening or sharing a scenario link can transmit those query
+parameters to the static host.
+
+\subsection{1. Repository layout}\label{repository-layout}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Path
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Role
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{dist/index.html} & Application structure and controls \\
+\texttt{dist/styles.css} & Layout, typography, responsive behavior, and
+visual states \\
+\texttt{dist/app.js} & UI state, visualizations, historical comparisons,
+downloads, and worker requests \\
+\texttt{dist/pairs.js} & Country-directory classification and
+direct-pair scenario eligibility \\
+\texttt{dist/solver.js} & Capacity construction, flow algorithms, and
+model outputs \\
+\texttt{dist/worker.js} & Asynchronous numerical requests and a bounded
+result cache \\
+\texttt{dist/data/energy-data.json} & Saved analytical inputs, metadata,
+observations, and reference values \\
+\texttt{dist/data/world.json} & Country geometry for the map \\
+\texttt{docs/} & Editable explanations of the model and application \\
+\texttt{scripts/} & Numerical reproduction and document-building
+programs \\
+\texttt{review/} & Reproducible numerical review and worked-example
+results \\
+\texttt{dist/docs/} & Published HTML and PDF documents \\
+\end{longtable}
+
+The application uses relative paths. It can therefore be served at a
+domain root or a project subdirectory, including a GitHub Pages project
+site. Opening \texttt{index.html} directly as a local file is not the
+intended way to run it, because browsers restrict module, worker, and
+data access from file URLs.
+
+\subsection{2. Run the site locally}\label{run-the-site-locally}
+
+From the repository root:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{python3} \AttributeTok{{-}m}\NormalTok{ http.server 8000 }\AttributeTok{{-}{-}directory}\NormalTok{ dist}
+\end{Highlighting}
+\end{Shaded}
+
+Open \texttt{http://localhost:8000}. The website needs no package
+installation, build step, API key, or database. Python provides only the
+local static file server in this command. The model itself runs in
+JavaScript.
+
+Use a current browser with ES modules, Web Workers, SVG, and canvas
+support. The application downloads a saved data file and geographic
+geometry once during initialization. Its calculations can then use those
+in-memory inputs without contacting UN Comtrade.
+
+\subsection{3. From a control change to a
+result}\label{from-a-control-change-to-a-result}
+
+The user selects a commodity, annual baseline, shock, and capacity
+assumptions. The interface converts displayed percentage controls into
+fractions. For example, a displayed 50\% cut becomes \texttt{cut:\ 0.5}.
+
+The selected annual panel and normalized options are passed to a
+dedicated worker. The worker calls the requested numerical operation and
+returns its result under a request identifier. The interface also
+retains a scenario version. A result from an earlier scenario cannot
+overwrite the current result after the user changes controls.
+
+Pending calculations clear stale scenario metrics and disable result
+downloads. Unsupported pair scenarios do not send a quantitative
+corridor calculation. They display a coverage reason instead. Historical
+exploration remains available on its own eligible observations.
+
+The worker stores at most 60 request results. Its key includes the
+operation, product, year, options, and operation settings. This avoids
+repeating an identical scenario during a session. The cache is
+appropriate for the shipped immutable panel. A future feature that
+replaces data without reloading the page must also invalidate this cache
+or include a data-version identifier in its key.
+
+\subsection{4. The numerical module}\label{the-numerical-module}
+
+The browser's numerical module exports seven main operations.
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5000}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Function
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Returned object
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{buildProblem(panel,\ options)} & Checked capacities, supported
+arcs, direct loss, and numerical scale \\
+\texttt{maximumService(problem,\ withCut)} & Maximum total service and,
+when requested, a minimum-cut certificate \\
+\texttt{solveScenario(panel,\ options)} & Ordered allocation, country
+and source totals, bilateral flows, metrics, and alternative-support
+benchmark \\
+\texttt{sensitivityCurve(panel,\ options,\ settings)} & Common-severity
+loss curves, thresholds, outage loss, and integrated stress \\
+\texttt{sensitivityGrid(panel,\ options,\ settings)} & Aggregate loss
+across supply and route headroom combinations \\
+\texttt{rankSuppliers(panel,\ options,\ settings)} & Separate
+supplier-shock outcomes at a common severity \\
+\texttt{countryEnvelopes(panel,\ options)} & Separate buyer minima and
+maxima at maximum aggregate service \\
+\end{longtable}
+
+\texttt{buildProblem} and \texttt{maximumService} are useful for
+inspection and reproduction. The worker exposes the other five
+calculations as \texttt{solve}, \texttt{curve}, \texttt{grid},
+\texttt{ranking}, and \texttt{envelopes} operations.
+
+\subsubsection{An example call}\label{an-example-call}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ImportTok{import}\NormalTok{ \{solveScenario\} }\ImportTok{from} \StringTok{\textquotesingle{}./dist/solver.js\textquotesingle{}}\OperatorTok{;}
+
+\KeywordTok{const}\NormalTok{ panel }\OperatorTok{=}\NormalTok{ data}\OperatorTok{.}\AttributeTok{products}\OperatorTok{.}\AttributeTok{lng}\OperatorTok{.}\AttributeTok{panels}\NormalTok{[}\StringTok{\textquotesingle{}2025\textquotesingle{}}\NormalTok{]}\OperatorTok{;}
+\KeywordTok{const}\NormalTok{ result }\OperatorTok{=} \FunctionTok{solveScenario}\NormalTok{(panel}\OperatorTok{,}\NormalTok{ \{}
+  \DataTypeTok{spareSupply}\OperatorTok{:} \FloatTok{0.10}\OperatorTok{,}
+  \DataTypeTok{linkExpansion}\OperatorTok{:} \FloatTok{0.25}\OperatorTok{,}
+  \DataTypeTok{routeMode}\OperatorTok{:} \StringTok{\textquotesingle{}existing\textquotesingle{}}\OperatorTok{,}
+  \DataTypeTok{shocks}\OperatorTok{:}\NormalTok{ [\{}\DataTypeTok{code}\OperatorTok{:} \DecValTok{842}\OperatorTok{,} \DataTypeTok{cut}\OperatorTok{:} \FloatTok{0.50}\NormalTok{\}]}
+\NormalTok{\})}\OperatorTok{;}
+\end{Highlighting}
+\end{Shaded}
+
+For a single corridor, supply cuts are omitted:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\KeywordTok{const}\NormalTok{ result }\OperatorTok{=} \FunctionTok{solveScenario}\NormalTok{(panel}\OperatorTok{,}\NormalTok{ \{}
+  \DataTypeTok{spareSupply}\OperatorTok{:} \FloatTok{0.10}\OperatorTok{,}
+  \DataTypeTok{linkExpansion}\OperatorTok{:} \FloatTok{0.25}\OperatorTok{,}
+  \DataTypeTok{routeMode}\OperatorTok{:} \StringTok{\textquotesingle{}existing\textquotesingle{}}\OperatorTok{,}
+  \DataTypeTok{shocks}\OperatorTok{:}\NormalTok{ []}\OperatorTok{,}
+  \DataTypeTok{corridor}\OperatorTok{:}\NormalTok{ \{}\DataTypeTok{sourceCode}\OperatorTok{:} \DecValTok{842}\OperatorTok{,} \DataTypeTok{targetCodes}\OperatorTok{:}\NormalTok{ [}\DecValTok{251}\NormalTok{]}\OperatorTok{,} \DataTypeTok{cut}\OperatorTok{:} \FloatTok{1.0}\NormalTok{\}}
+\NormalTok{\})}\OperatorTok{;}
+\end{Highlighting}
+\end{Shaded}
+
+The interface checks direct-pair eligibility before submitting such a
+request. A program calling the numerical module directly must preserve
+the same distinction between known quantities, unknown observations, and
+outside-panel roles. The numerical module is not a substitute for the
+coverage checks in \texttt{pairs.js}.
+
+\subsubsection{Input bounds}\label{input-bounds}
+
+The interface offers supply headroom from 0\% to 50\% and existing-route
+expansion from 0\% to 100\%. The numerical module accepts nonnegative
+fractions up to 10 for both parameters. Shock fractions must lie in
+\([0,1]\). Duplicate supplier selections are rejected. Supplier cuts and
+a corridor cut cannot be combined in one request.
+
+The lower-level range is broader than the interface range to support
+controlled experiments. It does not imply that a 1,000\% increase is an
+empirically credible capacity assumption.
+
+\subsubsection{Returned quantities}\label{returned-quantities}
+
+The solver's volumes are in million barrels. A result includes the
+selected options, aggregate metrics, country service, supplier usage,
+bilateral capacities and allocations, an aggregate benchmark under the
+other support, and the first-stage minimum cut. Calculation time is
+reported for operational inspection. It is not a model outcome.
+
+The numerical edge object includes both a nonnegative optimization
+baseline and a \texttt{known} flag. For an unknown observed pair, the
+numeric reference used by the optimization must not be presented as a
+measured zero. The interface's export functions apply this distinction.
+
+\subsection{5. Reproduce the examples and numerical
+comparison}\label{reproduce-the-examples-and-numerical-comparison}
+
+The examples use the JavaScript implementation directly:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{node}\NormalTok{ scripts/worked\_examples.mjs}
+\end{Highlighting}
+\end{Shaded}
+
+The independent review constructs linear programs in Python:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{python3} \AttributeTok{{-}m}\NormalTok{ pip install }\AttributeTok{{-}r}\NormalTok{ requirements{-}validation.txt}
+\ExtensionTok{python3}\NormalTok{ scripts/validate\_reference.py}
+\end{Highlighting}
+\end{Shaded}
+
+The second command invokes Node.js to obtain browser-model results, then
+compares them with an independently constructed SciPy/HiGHS formulation.
+Its output records the snapshot and solver hashes. Keep these hashes
+when comparing one release with another. Agreement on a model name or a
+calendar date alone does not establish that two calculations used
+identical inputs.
+
+These reproduction commands start from the saved analytical snapshot.
+Reconstructing that snapshot from raw Comtrade responses requires
+upstream material that is not included in this repository. The
+\href{https://stone-technologies.github.io/maritime_shock/docs/02-data-and-coverage.pdf}{data
+document} identifies that boundary explicitly.
+
+\subsection{6. Rebuild the documents}\label{rebuild-the-documents}
+
+The Markdown files under \texttt{docs/} are the editable document
+sources. The build script produces individual HTML and PDF versions, a
+combined manual, and a document archive:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{python3}\NormalTok{ scripts/build\_docs.py}
+\end{Highlighting}
+\end{Shaded}
+
+This command needs Pandoc and either Tectonic or XeLaTeX. It uses
+Tectonic when available. Set \texttt{ENERGY\_DOCS\_PDF\_ENGINE=xelatex}
+to select XeLaTeX explicitly. The shipped documents are already
+rendered, so these programs are not needed to run or host the
+application. HTML mathematics is rendered as MathML without a remote
+equation service. The PDF output uses ordinary text, equations, tables,
+and internal links.
+
+Document builds should follow changes to model equations, input
+definitions, defaults, output fields, or behavior. Rebuilds alone do not
+update the numerical snapshot or rerun the independent comparison.
+
+\subsection{7. Publish the static
+application}\label{publish-the-static-application}
+
+Any static host can serve the contents of \texttt{dist/}. Preserve the
+directory structure so the worker, model, data, and documents resolve
+through their relative paths. A host needs to serve JavaScript modules
+with an appropriate JavaScript content type and permit same-origin
+worker loading.
+
+For GitHub Pages, one straightforward arrangement is a source repository
+with the files in this layout and a \texttt{gh-pages} branch containing
+the contents of \texttt{dist/} at its root. In the repository's Pages
+settings, choose that branch and its root folder as the publishing
+source. The included \texttt{.nojekyll} file marks the output as a
+prebuilt static site. GitHub's
+\href{https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site}{publishing-source
+documentation} describes the supported branch and Actions options.
+
+Publishing the repository and publishing the website are separate
+actions. A public source repository does not, by itself, enable Pages. A
+successful deployment should be followed by opening the reported website
+URL and running at least one representative scenario.
+
+\subsection{8. What updating the data
+requires}\label{what-updating-the-data-requires}
+
+The demo contains no scheduled refresh, Comtrade credential, hidden API
+proxy, or automatic parameter fit. Its visible snapshot date belongs to
+the saved input file.
+
+A data update should define the new vintage, preserve the reporting
+identifiers, reconstruct quantity and eligibility decisions, rebuild
+matched panels, update observation statuses, and rerun the numerical
+review. If country roles or commodity definitions change, historical
+comparisons must be revisited before old and new totals are treated as
+comparable.
+
+Changing only the timestamp would not constitute a data update.
+Replacing the data file without revisiting its masks could change
+missing observations into apparent zeros. Both would compromise
+interpretation even if the numerical optimizer still found a feasible
+solution.
+
+\subsection{9. A practical review
+sequence}\label{a-practical-review-sequence}
+
+First read the model's capacities and three objective priorities. Next
+check the commodity units, reporter cohort, and known-pair masks.
+Reproduce one worked example, then run the independent
+linear-programming comparison. Inspect the selected country's allocation
+range before drawing a distributional conclusion. Finally, vary supply
+and route headroom to see whether the substantive conclusion survives
+reasonable alternatives.
+
+This sequence connects an operational result to its assumptions. It also
+separates questions that the released demo can resolve from questions
+that require additional data or a different model.
+
+\newpage
+
+\end{document}

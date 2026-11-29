@@ -1,0 +1,7 @@
+product,source_code,source,target_code,target,observed_2021,observed_2022,observed_2023,change_2022,unit,kind
+crude,643,Russian Federation,699,India,33.25648752,270.98789328000004,650.896012779,237.73140576000003,million liquid barrels,"observed customs counterparty trade, not modeled gain"
+crude,643,Russian Federation,156,China,582.9723396,631.3357992,728.7084051705446,48.36345959999994,million liquid barrels,"observed customs counterparty trade, not modeled gain"
+crude,643,Russian Federation,842,USA,77.3816325696,5.7783208554,0.0114758568,-71.6033117142,million liquid barrels,"observed customs counterparty trade, not modeled gain"
+lng,842,USA,251,France,41.86814854799181,205.918831944636,147.1877654481606,164.0506833966442,million liquid barrels,"observed customs counterparty trade, not modeled gain"
+lng,842,USA,826,United Kingdom,34.964577251742064,135.26076483564228,125.62899589723511,100.2961875839002,million liquid barrels,"observed customs counterparty trade, not modeled gain"
+lng,842,USA,156,China,125.45931916642049,29.21653583768181,43.77142045523119,-96.24278332873864,million liquid barrels,"observed customs counterparty trade, not modeled gain"

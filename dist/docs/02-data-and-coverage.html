@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data,
+units, and country
+coverage | Energy Flow Observatory</title><link rel="stylesheet" href="documents.css"><link rel="icon" href="../favicon.svg" type="image/svg+xml"></head>
+<body><header><a href="../index.html">Energy Flow Observatory</a><div><a href="index.html">Model documents</a> &nbsp; / &nbsp; <a href="02-data-and-coverage.pdf">Download PDF</a></div></header><main><h1
+id="data-units-and-country-coverage">Data, units, and country
+coverage</h1>
+<p>This document explains the observations behind the Energy Flow
+Observatory, the quantities passed to its optimizer, and the
+distinctions that matter when reading a blank cell or a newly appearing
+trade link. The release uses a saved dataset. Opening the website does
+not retrieve a new UN Comtrade vintage.</p>
+<h2 id="what-the-dataset-measures">1. What the dataset measures</h2>
+<p>The source is <strong>UN Comtrade importer declarations</strong>. An
+edge points from the recorded partner exporter to the declaring
+importer. The two commodity networks are separate.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Network</th>
+<th>Commodity code</th>
+<th>Displayed quantity</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Crude oil</td>
+<td>HS 270900</td>
+<td>Million physical barrels of crude oil</td>
+</tr>
+<tr class="even">
+<td>LNG</td>
+<td>HS 271111</td>
+<td>Million liquid barrels of LNG</td>
+</tr>
+</tbody>
+</table>
+<p>The saved metadata records the retrieval snapshot as <strong>24
+November 2026 at 05:33:17 UTC</strong>. Annual observations cover
+<strong>2021 through 2025</strong>. Scenario calculations use
+<strong>2021 or 2025</strong> as their baseline. These are the years
+present in this release, rather than a promise that every reporter has
+complete observations through the same date.</p>
+<p>Imports are the accounting perspective throughout. The dataset is not
+formed by adding an export declaration to the corresponding import
+declaration. Such a sum would count two reports of the same bilateral
+trade as two flows. The <code>source</code> and <code>direction</code>
+fields in the <a href="../data/energy-data.json">saved dataset</a>
+record the perspective used here. The <a
+href="https://comtradeplus.un.org/en/reference-tables?table=dataitem">UN
+Comtrade data-item reference</a> describes the upstream quantity and
+reporting fields.</p>
+<p>The network measures trade within a reporting cohort. Its total is
+neither global production nor global consumption. In particular, an
+exporter’s row sum measures its exports to the included importers.
+Exports to omitted buyers, domestic use, production, stock changes, and
+refining activity are not recovered by summing this matrix.</p>
+<h2 id="the-three-country-sets">2. The three country sets</h2>
+<p>It is useful to keep three sets distinct.</p>
+<ol type="1">
+<li><strong>The country catalogue</strong> contains 254 country and
+statistical-area identities. Its numeric Comtrade codes are the durable
+identifiers. It should not be described as 254 sovereign states.</li>
+<li><strong>The observed-history panel</strong> has the same 254
+potential source identities and a product-specific set of declaring
+importers. It contains 57 crude importer identities and 30 LNG importer
+identities across the saved years. Their eligibility varies by
+year.</li>
+<li><strong>A scenario panel</strong> retains the common known-pair
+scope for 2021 and 2025 and the exporters that are active in the
+selected baseline. It is the matrix that the optimizer receives.</li>
+</ol>
+<p>A country can be in the catalogue without having an active exporter
+role or a measured importer role in a scenario. A country can also
+appear in both roles. The mathematical exporter and importer nodes
+remain distinct, and the model does not infer transshipment between
+them.</p>
+<p>Comtrade reporting identifiers must not be replaced with ISO numeric
+country codes. For example, the scenario panels use <strong>842 for the
+United States</strong> and <strong>251 for France</strong>. The wider
+catalogue also contains geographic identities such as code 840.
+Historical or alternative statistical identities can coexist. Keep the
+supplied numeric identifier when joining observations, selecting a
+scenario, or interpreting an export. A display-name alias does not merge
+those identities.</p>
+<h3 id="scenario-panels-in-this-release">Scenario panels in this
+release</h3>
+<p>Volumes below are in millions of barrels of the named product.</p>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+<col style="width: 17%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Product</th>
+<th style="text-align: right;">Baseline</th>
+<th style="text-align: right;">Exporter roles</th>
+<th style="text-align: right;">Importer roles</th>
+<th style="text-align: right;">Positive links</th>
+<th style="text-align: right;">Measured baseline volume</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Crude</td>
+<td style="text-align: right;">2021</td>
+<td style="text-align: right;">126</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">822</td>
+<td style="text-align: right;">14,588.279147</td>
+</tr>
+<tr class="even">
+<td>Crude</td>
+<td style="text-align: right;">2025</td>
+<td style="text-align: right;">121</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">778</td>
+<td style="text-align: right;">15,681.542227</td>
+</tr>
+<tr class="odd">
+<td>LNG</td>
+<td style="text-align: right;">2021</td>
+<td style="text-align: right;">54</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">274</td>
+<td style="text-align: right;">4,533.237143</td>
+</tr>
+<tr class="even">
+<td>LNG</td>
+<td style="text-align: right;">2025</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">4,666.168318</td>
+</tr>
+</tbody>
+</table>
+<p>These counts and totals can be read directly from
+<code>products[product].panels[year]</code>. They are not the totals of
+every country visible in the catalogue.</p>
+<h3 id="eligible-reporters-in-the-observed-history-panel">Eligible
+reporters in the observed-history panel</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Year</th>
+<th style="text-align: right;">Crude importers</th>
+<th style="text-align: right;">LNG importers</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2021</td>
+<td style="text-align: right;">57</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td>2022</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="odd">
+<td>2023</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">30</td>
+</tr>
+<tr class="even">
+<td>2024</td>
+<td style="text-align: right;">53</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr class="odd">
+<td>2025</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">28</td>
+</tr>
+</tbody>
+</table>
+<p>The website preserves these eligibility decisions from the saved
+snapshot. It does not infer eligibility from the map or from the
+presence of a country name.</p>
+<h2 id="converting-quantities-to-barrels">3. Converting quantities to
+barrels</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+be mass in kilograms,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+be liquid volume in cubic metres, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>b</mi></msub><annotation encoding="application/x-tex">c_b</annotation></semantics></math>
+be cubic metres per barrel. The metadata uses</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>b</mi></msub><mo>=</mo><mn>0.158987294928</mn><mspace width="0.222em"></mspace><msup><mtext mathvariant="normal">m</mtext><mn>3</mn></msup><mi>/</mi><mtext mathvariant="normal">barrel</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+c_b=0.158987294928\ \text{m}^3/\text{barrel}.
+</annotation></semantics></math></p>
+<p>This is the petroleum barrel of 42 US gallons. The <a
+href="https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9">NIST
+conversion table</a> gives the petroleum-barrel conversion, rounded in
+its printed table.</p>
+<h3 id="crude-oil">Crude oil</h3>
+<p>For a mass-based conversion, the release uses</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">d</mi><mi mathvariant="normal">e</mi></mrow></msub><mo>=</mo><mn>7.32</mn><mfrac><mi>m</mi><mn>1000</mn></mfrac><mspace width="1.0em"></mspace><mtext mathvariant="normal">barrels</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Q_{\mathrm{crude}}=7.32\frac{m}{1000}
+\quad\text{barrels}.
+</annotation></semantics></math></p>
+<p>The factor is the average-specific-gravity conversion in the <a
+href="https://unstats.un.org/unsd/energy/yearbook/conversion.htm">UNSD
+Energy Statistics Yearbook conversion table</a>. It is a common
+conversion convention, not a measured density for every grade, country,
+or shipment. A direct liquid volume, where accepted upstream, would
+instead convert as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Q</mi><mo>=</mo><mi>v</mi><mi>/</mi><msub><mi>c</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">Q=v/c_b</annotation></semantics></math>.</p>
+<h3 id="lng">LNG</h3>
+<p>The release uses a liquid-density assumption of</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">G</mi></mrow></msub><mo>=</mo><mn>450</mn><mspace width="0.222em"></mspace><mtext mathvariant="normal">kg</mtext><mi>/</mi><msup><mtext mathvariant="normal">m</mtext><mn>3</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\rho_{\mathrm{LNG}}=450\ \text{kg}/\text{m}^3.
+</annotation></semantics></math></p>
+<p>For a mass-based conversion,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">G</mi></mrow></msub><mo>=</mo><mfrac><mi>m</mi><mrow><msub><mi>ρ</mi><mrow><mi mathvariant="normal">L</mi><mi mathvariant="normal">N</mi><mi mathvariant="normal">G</mi></mrow></msub><msub><mi>c</mi><mi>b</mi></msub></mrow></mfrac><mspace width="1.0em"></mspace><mtext mathvariant="normal">liquid barrels</mtext><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Q_{\mathrm{LNG}}=\frac{m}{\rho_{\mathrm{LNG}}c_b}
+\quad\text{liquid barrels}.
+</annotation></semantics></math></p>
+<p>Under this assumption, one tonne corresponds to about
+<strong>13.97736 liquid barrels</strong>. This density is a modeling
+assumption recorded in the release. It should not be interpreted as a
+common measured density for every LNG cargo.</p>
+<p>The optimizer uses <strong>million barrels</strong>, so the
+quantities above are divided by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mn>6</mn></msup><annotation encoding="application/x-tex">10^6</annotation></semantics></math>.
+A value of 10 in an LNG panel means 10 million liquid barrels. It does
+not mean 10 million barrels of oil equivalent, nor a
+standard-temperature gas volume. No calorific-value conversion is
+performed. Crude and LNG volumes should therefore not be added into a
+single energy total. Pipeline gas is outside the model.</p>
+<h3 id="what-a-density-sensitivity-can-establish">What a density
+sensitivity can establish</h3>
+<p>For a flow converted entirely from mass, changing LNG density from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\rho_0</annotation></semantics></math>
+to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\rho_1</annotation></semantics></math>
+multiplies its liquid volume by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ρ</mi><mn>0</mn></msub><mi>/</mi><msub><mi>ρ</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">\rho_0/\rho_1</annotation></semantics></math>.
+That effect concerns the units and physical-volume assumption.</p>
+<p>If every entry of one model panel is multiplied by the same positive
+factor, supply, demand, capacities, optimal service, and absolute
+shortfall scale by that factor. The percentage loss and service
+fractions stay unchanged in the mathematical model. This follows by
+scaling every feasible allocation by the same factor. The minimum-change
+objective scales by the same factor as well.</p>
+<p>That invariance does not justify ignoring conversion uncertainty. A
+revision that changes only some flows, changes the quantity-selection
+rule, or changes which records are accepted can alter country shares,
+topology, and percentage losses. Such a revision requires rebuilding the
+panel and rerunning the model.</p>
+<h2 id="a-zero-and-an-unknown-answer-different-questions">4. A zero and
+an unknown answer different questions</h2>
+<p>The historical data store six observation states. The
+<code>status</code> string is indexed in row-major order. With source
+index
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>,
+target index
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>,
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>J</mi></msub><annotation encoding="application/x-tex">n_J</annotation></semantics></math>
+target identities, the position is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><msub><mi>n</mi><mi>J</mi></msub><mo>+</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">i n_J+j</annotation></semantics></math>.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stored status</th>
+<th>Meaning</th>
+<th>Usable in a historical change?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0</code></td>
+<td>Unobserved reporter or quantity</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td><code>1</code></td>
+<td>No recorded trade under an eligible reporter</td>
+<td>Yes, as zero within that reporting scope</td>
+</tr>
+<tr class="odd">
+<td><code>2</code></td>
+<td>Observed positive quantity under an eligible reporter</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td><code>3</code></td>
+<td>Trade recorded, quantity unavailable</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td><code>4</code></td>
+<td>Observed quantity, reporter below the coverage threshold</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td><code>5</code></td>
+<td>Self pair, excluded</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>Status <code>1</code> means no bilateral trade was recorded under the
+eligible reporting scope. It is not proof that the physical trade was
+exactly zero. Status <code>3</code> means trade is recorded but a usable
+quantity is unavailable. Relabeling the latter as zero would create
+spurious disappearances and distort both country totals and flow
+changes.</p>
+<p>The observed-history object stores positive usable flows in a sparse
+<code>edges</code> list and stores the observation state separately. An
+omitted sparse edge must be interpreted together with its status.
+Absence from the edge list alone is not sufficient evidence for an
+observed zero.</p>
+<h3 id="the-numerical-baseline-and-its-observation-mask">The numerical
+baseline and its observation mask</h3>
+<p>Each scenario panel has two aligned matrices:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>≥</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+B_{ij}\geq 0,
+\qquad
+M_{ij}\in\{0,1\}.
+</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+is the numerical reference used in optimization.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>,
+stored as <code>usable</code>, says whether the baseline is usable as an
+observation. The solver’s supply and demand totals are sums of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>.
+An unknown pair has a zero numerical reference in this bundle, but its
+observation mask remains false.</p>
+<p>This distinction matters under complete candidate routes. A
+hypothetical new candidate can carry modeled flow even when its observed
+baseline is unknown. The interface and exports retain a blank observed
+baseline and observed change. They can still provide a numerical model
+reference and model adjustment. This is a modeling convention for the
+objective, not an imputation of the missing observation.</p>
+<h2 id="what-every-country-pair-means">5. What “every country pair”
+means</h2>
+<p>The catalogue has</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>254</mn><mo>⋅</mo><mn>253</mn><mo>=</mo><mn>64</mn><mo>,</mo><mn>262</mn></mrow><annotation encoding="application/x-tex">
+254\cdot253=64{,}262
+</annotation></semantics></math></p>
+<p>directed non-self pairs. The directory export contains all
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>254</mn><mn>2</mn></msup><mo>=</mo><mn>64</mn><mo>,</mo><mn>516</mn></mrow><annotation encoding="application/x-tex">254^2=64{,}516</annotation></semantics></math>
+ordered pairs, including 254 explicitly excluded self pairs. Direction
+matters: exporter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+to importer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+differs from exporter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+to importer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>.</p>
+<p>The directory classifies each pair in the following order,
+implemented by <a href="../pairs.js"><code>describePair</code></a>.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Directory state</th>
+<th>Required information</th>
+<th>Direct route scenario</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Recorded positive</td>
+<td>Active roles, usable mask, positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">B_{ij}</annotation></semantics></math></td>
+<td>Available</td>
+</tr>
+<tr class="even">
+<td>Known zero</td>
+<td>Active roles, usable mask, zero
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">B_{ij}</annotation></semantics></math></td>
+<td>Available, with zero measured direct exposure</td>
+</tr>
+<tr class="odd">
+<td>Unknown baseline</td>
+<td>Active roles, unusable mask</td>
+<td>Unavailable</td>
+</tr>
+<tr class="even">
+<td>Outside panel</td>
+<td>Missing active exporter or importer role</td>
+<td>Unavailable</td>
+</tr>
+<tr class="odd">
+<td>Self excluded</td>
+<td>Same identity at both ends</td>
+<td>Excluded</td>
+</tr>
+</tbody>
+</table>
+<p>A known-zero corridor can be selected because its direct exposure is
+identified as zero within the measured scope. Closing it alone removes
+no baseline volume. An unknown corridor cannot be assigned the same
+interpretation: its direct exposure is not identified.</p>
+<h3 id="pair-coverage-by-baseline">Pair coverage by baseline</h3>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+<col style="width: 14%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Product</th>
+<th style="text-align: right;">Year</th>
+<th style="text-align: right;">Positive</th>
+<th style="text-align: right;">Known zero</th>
+<th style="text-align: right;">Runnable pairs</th>
+<th style="text-align: right;">Unknown within active roles</th>
+<th style="text-align: right;">Complete non-self candidates</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Crude</td>
+<td style="text-align: right;">2021</td>
+<td style="text-align: right;">822</td>
+<td style="text-align: right;">5,148</td>
+<td style="text-align: right;">5,970</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">6,004</td>
+</tr>
+<tr class="even">
+<td>Crude</td>
+<td style="text-align: right;">2025</td>
+<td style="text-align: right;">778</td>
+<td style="text-align: right;">4,953</td>
+<td style="text-align: right;">5,731</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">5,764</td>
+</tr>
+<tr class="odd">
+<td>LNG</td>
+<td style="text-align: right;">2021</td>
+<td style="text-align: right;">274</td>
+<td style="text-align: right;">1,215</td>
+<td style="text-align: right;">1,489</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1,493</td>
+</tr>
+<tr class="even">
+<td>LNG</td>
+<td style="text-align: right;">2025</td>
+<td style="text-align: right;">302</td>
+<td style="text-align: right;">1,439</td>
+<td style="text-align: right;">1,741</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1,745</td>
+</tr>
+</tbody>
+</table>
+<p>The complete candidate count is the number of non-self pairs between
+the selected exporter and importer roles. It includes unknown-baseline
+candidates, which explains why it exceeds the runnable direct-shock
+count. Neither count implies a feasible terminal, contract, vessel
+movement, or shipping lane for every candidate.</p>
+<p>The <strong>complete pair matrix</strong>, <strong>complete candidate
+support</strong>, and <strong>full country directory</strong> are
+different objects. The matrix is a display of the selected role set.
+Complete support is an optimization assumption about allowable routes.
+The directory is a catalogue of all country pairs and their coverage
+states.</p>
+<h2 id="historical-comparisons-use-matched-observations">6. Historical
+comparisons use matched observations</h2>
+<p>For years
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>,
+define the comparison set</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>𝒞</mi><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>:</mo><mtext mathvariant="normal">the pair has status 1 or 2 in both years</mtext><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathcal C_{a,b}
+=\{(i,j):\text{the pair has status 1 or 2 in both years}\}.
+</annotation></semantics></math></p>
+<p>The observed change is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>Δ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">s</mi></mrow></msubsup><mo>=</mo><msubsup><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>−</mo><msubsup><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></msubsup><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><msub><mi>𝒞</mi><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta^{\mathrm{obs}}_{ij}=B^{(b)}_{ij}-B^{(a)}_{ij},
+\qquad (i,j)\in\mathcal C_{a,b}.
+</annotation></semantics></math></p>
+<p>Historical totals, country changes, new and closed links, and
+turnover use this same comparison set. A pair with a usable quantity in
+only one year can still display that year’s quantity in the matrix, but
+its change remains unavailable. The implementation is
+<code>historical()</code> in <a
+href="../app.js"><code>app.js</code></a>.</p>
+<p>Two consequences follow. First, the comparison set can change when
+the selected years change. A total for 2021 when compared with 2022 need
+not equal the 2021 total when compared with 2025. Second, historical
+totals need not equal scenario totals because the scenario panels apply
+their own common 2021/2025 mask and active-source selection.</p>
+<p>“Newly recorded” means positive in the later year and recorded zero
+in the earlier year on comparable observations. It does not establish
+when a commercial relationship began. An observed change spanning 2021
+to 2025 includes several years of adjustment and does not isolate the
+2022 crisis.</p>
+<h2 id="why-2026-is-not-the-annual-scenario-baseline">7. Why 2026 is not
+the annual scenario baseline</h2>
+<p>The metadata reports September 2026 as the latest monthly period in
+the underlying work. Only five crude reporters and two LNG reporters
+were eligible in that month. A balanced January–July 2026 window covered
+17 crude importers, representing 58.36% of baseline volume, and 14 LNG
+importers, representing 47.61%.</p>
+<p>Those figures are saved coverage notes. The browser dataset does not
+include a complete monthly network for 2026 and the website does not
+extrapolate those partial observations into a full annual baseline. Its
+latest scenario baseline remains 2025. Refreshing the app’s data
+requires a deliberate new preparation and release step.</p>
+<h2 id="a-map-is-a-schematic-view-of-the-same-accounting-network">8. A
+map is a schematic view of the same accounting network</h2>
+<p>The geography comes from Natural Earth. Country anchor points are
+label points, not ports or terminals. Connections show directed country
+pairs and do not trace a vessel route, a canal passage, or a pipeline.
+Fourteen catalogue identities have no mapped coordinates in this
+release. They remain available in the catalogue, network, and tabular
+representations.</p>
+<p>Map filtering changes what is drawn. It does not remove a country or
+an arc from the optimization. A visually sparse map and an all-pairs
+matrix can therefore represent the same model solution. The <a
+href="../data/GEOGRAPHY_NOTICE.txt">geography notice</a> records the
+source and public-domain status.</p>
+<h2 id="file-structure-and-fields">9. File structure and fields</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Location in <code>energy-data.json</code></th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>metadata</code></td>
+<td>Snapshot, years, scope, units, conversion assumptions, and partial
+monthly coverage</td>
+</tr>
+<tr class="even">
+<td><code>countries</code></td>
+<td>Numeric codes, names, ISO labels, regions, coordinate matches</td>
+</tr>
+<tr class="odd">
+<td><code>products[product].panels[year]</code></td>
+<td>Numerical scenario baseline and usable mask, source and target
+roles, row and column totals</td>
+</tr>
+<tr class="even">
+<td><code>products[product].observed</code></td>
+<td>Annual sparse edge lists, observation states, eligible targets, and
+comparison rules</td>
+</tr>
+<tr class="odd">
+<td><code>reference</code></td>
+<td>Saved calculation summaries used for comparison and review</td>
+</tr>
+</tbody>
+</table>
+<p>The reference object contains 20 shock-summary rows, 1,456
+exporter-ranking rows, 400 headroom-sensitivity rows, 84
+joint-shock-curve rows, 12 observed-metric rows, and 720
+country-envelope rows. These saved outputs are useful numerical
+reference material. Their presence does not make them an independent
+historical forecast evaluation.</p>
+<h2 id="what-can-be-reproduced-from-this-release">10. What can be
+reproduced from this release</h2>
+<p>The released browser data and code are sufficient to rerun the site’s
+capacity scenarios, inspect the included masks, recompute the displayed
+historical comparisons, and export the resulting country and pair
+tables. A browser API credential is not required.</p>
+<p>The browser bundle does not contain the raw Comtrade responses, the
+original per-record quantity choices and flags, the complete
+reporter-selection calculations, or the script that constructed this
+exact saved snapshot. Its status legend refers to a reporter coverage
+threshold, but the numeric threshold and every upstream rejection
+decision cannot be recovered from this file alone. The conversion
+formulas above explain the recorded unit assumptions. They do not
+reconstruct which source quantity field was accepted for every
+individual record.</p>
+<p>Consequently, this release supports reproduction <strong>from the
+saved analytical inputs onward</strong>. Rebuilding the exact input
+snapshot from raw records requires the corresponding upstream
+preparation archive. A fresh retrieval from Comtrade can differ because
+the data vintage and reporting coverage may have changed. Reviewers
+should keep that distinction explicit when comparing a new extraction
+with this
+release.</p></main><footer><a href="https://github.com/stone-technologies/maritime_shock">Source on GitHub</a> · Saved snapshot: 24 November 2026</footer></body></html>

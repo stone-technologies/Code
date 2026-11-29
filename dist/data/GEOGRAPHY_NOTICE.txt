@@ -1,0 +1,7 @@
+Map geometry and country label points: Natural Earth 1:50m Admin 0 Countries.
+Public domain: https://www.naturalearthdata.com/about/terms-of-use/
+Source: https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson
+Country label points are display anchors, not ports or shipping-route endpoints.
+Comtrade statistical-area identities remain separate. Unmatched areas have no map coordinate.
+Gibraltar anchor: Natural Earth 1:10m Admin 0 Countries, LABEL_X/LABEL_Y.
+https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_admin_0_countries.geojson

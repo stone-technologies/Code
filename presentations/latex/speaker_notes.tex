@@ -1,0 +1,160 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{fontspec,amsmath,amssymb,booktabs,enumitem,xurl,hyperref}
+\setmainfont{Latin Modern Roman}
+\hypersetup{hidelinks,pdftitle={Energy Trade Networks: Presentation Notes},pdfauthor={Khizar Qureshi},pdfcreator={LaTeX}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\setlist{nosep,leftmargin=*}
+\pagestyle{plain}
+\begin{document}
+\begin{center}
+{\Large\bfseries Energy Trade Networks}\\[5pt]
+{\large Presentation notes}\\[4pt]
+28 November 2026\quad\textbar\quad Six slides, approximately 14 minutes
+\end{center}
+
+\section*{1. Energy trade as a directed network \hfill 2 minutes}
+
+The starting point is a matrix of bilateral trade. Each row is an exporter and each column is an importer. An entry records how much of one commodity moved between that pair during the reference year. We construct separate networks for crude oil and LNG because their supply chains and volume conventions differ.
+
+For one commodity and year, write this matrix as $B$. Summing a row gives $S_i$, the exports of supplier $i$ to the buyers covered by the panel. Summing a column gives $D_j$, the imports of buyer $j$. These are observed trade totals. They are not estimates of total production, total consumption, or unmet demand.
+
+The website uses the saved UN Comtrade snapshot dated 24 November 2026. Historical comparisons cover 2021--2025, and scenario baselines are 2021 and 2025. Its active importer panels contain 48 reporting identities for crude and 28 for LNG. The broader directory contains 254 country, customs-area and statistical identities. A directory entry does not imply complete observations or an active role in every commodity panel.
+
+There are two useful graph definitions. The observed graph contains the positive recorded links. The complete candidate graph allows every active exporter to supply every active importer other than itself. The second graph is a benchmark for possible substitution under the model. It does not establish that the countries have compatible ports, vessels, contracts, refineries or terminals.
+
+Crude barrels and liquid LNG barrels measure physical volume. They are not interchangeable energy units. When mass conversion is required, the retained data rules use 7.32 barrels per tonne for crude and an LNG density of 450 kg/m$^3$, with 0.158987294928 m$^3$ per barrel. These conventions affect the resulting volume estimates. Missing or unusable observations remain marked as unknown even when an optimization array needs a numerical placeholder.
+
+\textbf{Transition.} Once we have the baseline network, we can ask how much of its import target remains attainable after a specified disruption.
+
+\newpage
+\section*{2. Protect total imports, then distribute the shortfall \hfill 3 minutes}
+
+The allocation variable $x_{ij}$ is how much supplier $i$ sends to buyer $j$ after the shock. Every allocation must satisfy three limits: a bilateral capacity, a supplier capacity and the buyer's baseline import target. We hold the target fixed so that comparisons across scenarios have a common denominator.
+
+An affected supplier loses a stated fraction $q_i$ of its observed supply. Unaffected suppliers can expand by an allowance $h$. On existing links, bilateral capacity is $(1+r)B_{ij}$, where $r$ is the permitted expansion above observed trade. These are explicit stress assumptions. They are not spare-capacity estimates inferred from customs data. A selected corridor can be capped at $(1-q)B_{ij}$ even if ordinary links have expansion headroom.
+
+The three objectives are solved in order. First maximize total served imports, $F=\sum_{ij}x_{ij}$. Next, among allocations that preserve $F^*$, maximize the least-served country's fraction of its import target. Finally, preserve both priorities while minimizing the total absolute change in trade. This last step prefers a small rearrangement when several allocations deliver the same total volume and minimum service share.
+
+This is not the same as maximizing a weighted sum of the three objectives. A finite weight could trade away service for a better secondary score. Ordered optimization makes the priority explicit. The second objective protects the minimum service fraction, but does not perform full lexicographic max--min fairness across all countries. Several final allocations can still tie.
+
+The first stage is a source--exporter--importer--sink maximum-flow problem. Its minimum cut identifies a capacity bottleneck. The implementation then solves the fairness and minimum-change stages. The last stage permits a numerical relaxation of $10^{-9}$ in the minimum service fraction.
+
+In complete mode, an eligible pair has the finite bound
+\[
+U_{ij}=\min\{(1+h)S_i,D_j\}.
+\]
+The separate constraint $\sum_jx_{ij}\le s_i$ continues to apply to affected suppliers. Thus complete connectivity creates additional allocation choices without manufacturing additional aggregate supply.
+
+\textbf{Interpretation.} The result is attainable import service under stated capacities. It is not a price equilibrium or a prediction of how firms and governments will choose to trade. Inventories, domestic output, demand response, contracts and voyage times can all change the realized outcome.
+
+\newpage
+\section*{3. 2022: recent trade data improved the forecasts \hfill 3 minutes}
+
+Here we move from the website's conditional allocation engine to a separate monthly forecasting extension. The distinction matters. Solving the capacity model correctly does not establish its predictive accuracy. The table evaluates actual forecasts against the recorded 2022 trade quantities.
+
+Weighted absolute percentage error, or WAPE, sums the absolute prediction errors and divides by the observed total. The set $\Omega$ contains the comparable country-pair-month cells with usable quantities. All three forecasts are scored on the same eligible cells. WAPE places more weight on large-volume trade relationships.
+
+We compare repeating the same month last year, an adaptive direct forecast, and a network projection. Let $z_{ijt}$ be the observed daily trade rate, obtained by dividing monthly volume by the number of days. With an assumed reporting delay $\ell=3$, the direct forecast is
+\[
+\widehat z_{ijt}=\lambda z_{ij,t-12}
++(1-\lambda)\frac{1}{w}\sum_{a=0}^{w-1}z_{ij,t-\ell-a}.
+\]
+Multiply the predicted rate by the number of days in the target month. The selected window is six months for both commodities. The seasonal weight is zero for crude and 0.25 for LNG. Settings were fitted retrospectively using only pre-2022 targets and then held fixed. Under the three-month delay, the calibration target months are January--October 2021. Newly released observations update the state used for later forecasts.
+
+The network version separately forecasts supplier totals, importer totals and overall volume. It rescales the margins to a common predicted total and finds the matrix closest to a positive prior $Q$ in relative entropy:
+\[
+\min_{X\ge0}\sum_{ij}\left[X_{ij}\log\frac{X_{ij}}{Q_{ij}}-X_{ij}+Q_{ij}\right],
+\quad \sum_jX_{ij}=\widehat S_i,\quad \sum_iX_{ij}=\widehat D_j,\quad X_{ii}=0.
+\]
+The prior is the direct forecast with a small positive component based on marginal independence. Iterative proportional fitting reconciles it with the forecast margins. This projection does not use realized target-year margins, shipping distances or vessel capacities.
+
+The direct forecast reduces bilateral WAPE from 44.45\% to 33.76\% for crude and from 60.42\% to 47.65\% for LNG. Those are relative reductions of 24.0\% and 21.1\%. The network version has slightly higher bilateral error. Its incremental improvement intervals cross zero, so the result does not support a clear bilateral accuracy advantage from adding the projection.
+
+\newpage
+\section*{3. Additional detail for discussion}
+
+Country totals answer a different prediction question. Define importer WAPE before comparing it:
+\[
+\mathrm{WAPE}_{\rm importer}
+=100\frac{\sum_{j,t}\left|\sum_i\widehat v_{ijt}-\sum_i v_{ijt}\right|}
+{\sum_{i,j,t}v_{ijt}}.
+\]
+Aggregation allows errors across suppliers to cancel. Importer WAPE should therefore not be read as the same task measured on a more favorable scale.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+2022 importer WAPE & Adaptive direct & Network projection\\
+\midrule
+Crude & 11.79\% & 11.72\%\\
+LNG & 22.53\% & 21.51\%\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The monthly cohort contains 26 crude and 24 LNG importer identities, with 306 and 286 eligible importer-months in 2022. A reporting-country month needs at least 95\% usable quantity coverage by reported value. The cohort was chosen retrospectively from pre-crisis coverage. The exercise uses the revised database retrieved in November 2026 and an assumed reporting delay, rather than the exact historical database releases available in 2022.
+
+The dataset stability analysis uses 2,000 resamples over importer clusters and circular three-month blocks. The adaptive improvement over the seasonal benchmark is 8.12--15.03 percentage points for crude and 5.87--22.19 for LNG. The network improvement over the direct model ranges from $-1.17$ to $+0.27$ points for crude and $-2.07$ to $+1.28$ for LNG. These intervals describe stability within this dataset. They do not identify the welfare effect of adopting the model.
+
+There is also a separate 2023 monthly test. Its bilateral WAPE values, in seasonal/direct/network order, are 43.37/29.23/29.38\% for crude and 51.09/42.22/42.00\% for LNG. These are 2023 results. They are not 2024--2025 performance measures.
+
+\textbf{Interpretation.} Recent observations explain most of the forecast improvement. Network structure remains useful for coherent allocations and stress analysis. This study does not identify how many shortages, dollars or welfare losses would have been avoided by following the model in 2022.
+
+\newpage
+\section*{4. 2022: trade shifted across partners \hfill 2 minutes}
+
+The diagrams show selected observed annual flows, with the 2021 quantity followed by the 2022 quantity. Teal indicates an increase and rust a decrease. They are separate annual comparisons, not the monthly prediction sample from the previous slide.
+
+For crude, the Russia--India flow rises from about 33 to 271 million barrels, while Russia--USA falls from about 77 to 6 million. Russia--China increases from about 583 to 631 million. For LNG, USA--France and USA--United Kingdom expand, while USA--China falls. The exact quantities are included with the figure data.
+
+The point is that a disruption changes the pattern of trade, not only its aggregate volume. A system may redirect supply to some buyers while other buyers lose access. A model that freezes all bilateral links at the baseline will miss this adjustment. A complete candidate graph is useful as a comparison, but it will be optimistic when it ignores the physical constraints on new relationships.
+
+Customs records identify reporting relationships. They do not identify the vessel, port, itinerary, final consumer, contract or refinery compatibility. A bilateral change also reflects more than one cause. These diagrams do not isolate the causal effect of the invasion, sanctions, prices or an allocation policy.
+
+The annual volumes use crude barrels and liquid LNG barrels. The latter are not barrels of oil equivalent. We display the commodity networks separately and do not sum their volumes into a measure of energy supplied.
+
+\textbf{Transition.} In 2026, the transport limitation is even more explicit. Multiple exporters can be affected by one common passage, so counting alternative supplier countries is not sufficient.
+
+\newpage
+\section*{5. 2026: Hormuz remains a shared transport bottleneck \hfill 2 minutes}
+
+The chart uses EIA's 16 November 2026 release, with observations through the third quarter. Each series is indexed independently to its own fourth-quarter 2025 level. Crude and condensate throughput falls from 15.9 to 7.3 million barrels per day. LNG falls from 10.5 to 1.4 billion cubic feet per day. Those are declines of 54.1\% and 86.7\%. The common index compares relative changes without adding incompatible physical units.
+
+The IEA describes continuing disruption in its November outlook and distinguishes crude bypass options from LNG, for which Gulf exports have no feasible bypass. Its earlier gas-market report records a mid-June US--Iran interim agreement, but the later observations show that normal traffic had not been restored by the third quarter.
+
+A country-level model can identify bilateral exposure. It cannot infer the passage, terminal and vessel capacities that determine whether a replacement cargo arrives. Throughput is an observed outcome of security, production, commercial and operational conditions. It should not automatically be inserted into the model as an engineering capacity estimate.
+
+\textbf{Interpretation.} Two supplier countries may share the same transport risk. Diversifying counterparties can leave the bottleneck unchanged. The crude-and-condensate series also has a different commodity scope from the demo's HS 270900 data, so it is transport context rather than a direct replacement for that panel.
+
+\textbf{Reading}
+\begin{itemize}
+\item EIA, Global Energy Security Data, released 16 November 2026. Table 4. \url{https://www.eia.gov/outlooks/steo/report/energysecurity/article.php}
+\item IEA, World Energy Outlook 2026, executive summary, 19 November 2026. \url{https://www.iea.org/reports/world-energy-outlook-2026/executive-summary}
+\item IEA, Gas Market Report Q3 2026, executive summary. \url{https://www.iea.org/reports/gas-market-report-q3-2026/executive-summary}
+\end{itemize}
+
+\newpage
+\section*{6. Replacement supply must be able to reach the buyer \hfill 2 minutes}
+
+The proposed extension adds a physical route layer. For one commodity and planning period, $z_{ijr}$ is cargo sent from supplier $i$ to buyer $j$ on route $r$. Summing over routes recovers the bilateral flow $x_{ij}$. If $a_{kr}=1$, route $r$ uses bottleneck $k$. All cargoes using that bottleneck share its capacity $K_k$.
+
+The fleet constraint measures cargo-volume days. A longer voyage or more time waiting at port uses more vessel capacity for the same cargo. Here $\tau$ is the full cycle, including sailing, repositioning and port time, $H$ is the period length in days, $N$ is the available vessel count and $Q$ is an effective payload per vessel. Crude tankers and LNG carriers have separate fleets and cargo units. A common passage limit across vessel types would require vessel-count or passage-time coefficients, not the sum of unlike cargo volumes.
+
+This is a steady-state approximation. A short-duration disruption needs explicit timing. With voyage lag $\ell_{ijr}$, arrivals at buyer $j$ during period $t$ are
+\[
+A_{jt}=\sum_{i,r} z_{ijr,t-\ell_{ijr}},\qquad
+I_{jt}=I_{j,t-1}+A_{jt}-d_{jt},\qquad
+d_{jt}+u_{jt}=D_{jt}.
+\]
+Here $I$ is inventory, $d$ is delivered demand and $u$ is unmet demand. Initial stocks, trips already underway and fleet occupancy across period boundaries must be specified. All quantities must use a common period and commodity-specific volume basis.
+
+The normalized shock loss $L(s)$ compares maximum served imports with and without the shock, holding the demand definition fixed. A country measure is its shortage divided by its target. To rank infrastructure, increase a bottleneck's capacity and report the additional imports served. For small changes, the corresponding linear-programming dual gives a local marginal service gain. It is not a monetary value unless the objective is monetary. When the binding constraint changes, use finite scenario differences rather than extrapolating one shadow price.
+
+\textbf{Next experiment.} Vary passage capacity, disruption duration, port delays and replacement supply jointly. Obtain route and terminal data before calling the result a 2026 forecast. The current website supports annual capacity scenarios. The route-and-time extension on this slide is a proposed next model.
+
+\section*{Presentation materials}
+The source archive includes the six-slide LaTeX file, these notes, vector figures and the values used in the charts. The 2022 results come from the retained UN Comtrade monthly experiment and annual redirection tables. The demo's model documents describe the separate capacity engine in full.
+
+\end{document}

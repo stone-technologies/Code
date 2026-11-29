@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sensitivity
+and
+interpretation | Energy Flow Observatory</title><link rel="stylesheet" href="documents.css"><link rel="icon" href="../favicon.svg" type="image/svg+xml"></head>
+<body><header><a href="../index.html">Energy Flow Observatory</a><div><a href="index.html">Model documents</a> &nbsp; / &nbsp; <a href="03-sensitivity-and-interpretation.pdf">Download PDF</a></div></header><main><h1
+id="sensitivity-and-interpretation">Sensitivity and interpretation</h1>
+<p>A shock size alone does not describe network vulnerability. The same
+direct loss can be absorbed in one network and cause shortages in
+another, depending on reserve supply, bilateral access, and the
+importers competing for replacements. The Observatory measures these
+differences by repeatedly solving the same capacity model under
+explicitly varied assumptions.</p>
+<p>This document defines the output metrics before using them, explains
+the severity curves and headroom grid, and shows how to read flow
+changes in map, network, and matrix form. All formulas refer to one
+commodity and one annual panel. The underlying constraints and
+allocation priorities are defined in <a
+href="01-model-and-algorithms.html">Model and algorithms</a>.</p>
+<h2 id="the-quantities-behind-the-headline-results">1. The quantities
+behind the headline results</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">B_{ij}</annotation></semantics></math>
+be the numerical baseline flow,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>j</mi></msub><mo>=</mo><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">D_j=\sum_iB_{ij}</annotation></semantics></math>
+the importer target, and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>D</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">Y=\sum_jD_j</annotation></semantics></math>
+the measured panel total. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo>*</mo></msubsup><annotation encoding="application/x-tex">x^*_{ij}</annotation></semantics></math>
+be the selected scenario allocation and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mo>*</mo></msup><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><msubsup><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo>*</mo></msubsup></mrow><annotation encoding="application/x-tex">F^*=\sum_{ij}x^*_{ij}</annotation></semantics></math>
+its aggregate service. Define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>j</mi></msub><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><msubsup><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo>*</mo></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msub><mo>ℓ</mo><mi>j</mi></msub><mo>=</mo><mo>max</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><msub><mi>D</mi><mi>j</mi></msub><mo>−</mo><msub><mi>y</mi><mi>j</mi></msub><mo stretchy="false" form="postfix">}</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>L</mi><mo>=</mo><mo>max</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>Y</mi><mo>−</mo><msup><mi>F</mi><mo>*</mo></msup><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+y_j=\sum_ix^*_{ij},\qquad
+\ell_j=\max\{0,D_j-y_j\},\qquad
+L=\max\{0,Y-F^*\}.
+</annotation></semantics></math></p>
+<p>The maximum with zero removes very small negative values caused by
+floating-point arithmetic. In the exact model, demand caps already imply
+nonnegative losses.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Definition</th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Import service</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msup><mi>F</mi><mo>*</mo></msup><mi>/</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">100F^*/Y</annotation></semantics></math></td>
+<td>Percentage of measured baseline imports that the model can
+serve</td>
+</tr>
+<tr class="even">
+<td>Lost imports</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math></td>
+<td>Million barrels of the baseline target left unserved</td>
+</tr>
+<tr class="odd">
+<td>Loss percentage</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>L</mi><mi>/</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">100L/Y</annotation></semantics></math></td>
+<td>Aggregate shortfall as a percentage of the selected panel</td>
+</tr>
+<tr class="even">
+<td>Country shortfall</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msub><mo>ℓ</mo><mi>j</mi></msub><mi>/</mi><msub><mi>D</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">100\ell_j/D_j</annotation></semantics></math></td>
+<td>Percentage of importer
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>’s
+own baseline target left unserved</td>
+</tr>
+<tr class="odd">
+<td>Direct exposure</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">A_{\mathrm{direct}}</annotation></semantics></math></td>
+<td>Baseline volume directly restricted before adjustment</td>
+</tr>
+<tr class="even">
+<td>Direct exposure percentage</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msub><mi>A</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>/</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">100A_{\mathrm{direct}}/Y</annotation></semantics></math></td>
+<td>Direct exposure as a percentage of the panel</td>
+</tr>
+<tr class="odd">
+<td>Recovery of direct loss</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>A</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>−</mo><mi>L</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msub><mi>A</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">100(A_{\mathrm{direct}}-L)/A_{\mathrm{direct}}</annotation></semantics></math></td>
+<td>Share of direct exposure absorbed by reallocation</td>
+</tr>
+<tr class="even">
+<td>No-adjustment service</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>−</mo><msub><mi>A</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow><annotation encoding="application/x-tex">Y-A_{\mathrm{direct}}</annotation></semantics></math></td>
+<td>Service retained if affected baseline flows are cut proportionally
+and nothing else changes</td>
+</tr>
+<tr class="odd">
+<td>Minimum service fraction</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>α</mi><mo>*</mo></msup><annotation encoding="application/x-tex">\alpha^*</annotation></semantics></math></td>
+<td>Best proportional floor across importers at maximum aggregate
+service</td>
+</tr>
+<tr class="even">
+<td>Worst-buyer loss</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msup><mi>α</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">100(1-\alpha^*)</annotation></semantics></math></td>
+<td>Loss corresponding to that optimized minimum service fraction</td>
+</tr>
+</tbody>
+</table>
+<p>Recovery is defined only when direct exposure is positive above the
+solver’s residual tolerance. The interface shows an unavailable value
+when the denominator is effectively zero. The numerical output clamps
+recovery to the range 0% to 100% to suppress roundoff beyond those
+limits.</p>
+<p>Recovery means that the model finds replacement or redirected volume.
+It does not mean that the supply disruption itself disappears, that the
+selected exporter resumes production, or that the replacement has no
+economic cost.</p>
+<h3 id="direct-exposure-at-country-level">Direct exposure at country
+level</h3>
+<p>For selected supplier cuts
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>H</mi></mrow></munder><msub><mi>q</mi><mi>i</mi></msub><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+a_j=\sum_{i\in H}q_iB_{ij}.
+</annotation></semantics></math></p>
+<p>For a corridor from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+to destinations
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>,</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mi>q</mi><msub><mi>B</mi><mrow><mi>k</mi><mi>j</mi></mrow></msub><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>j</mi><mo>∈</mo><mi>T</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>,</mo></mtd><mtd columnalign="left" style="text-align: left"><mi>j</mi><mo>∉</mo><mi>T</mi><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+a_j=\begin{cases}qB_{kj},&amp;j\in T,\\0,&amp;j\notin T.\end{cases}
+</annotation></semantics></math></p>
+<p>Country direct exposure is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msub><mi>a</mi><mi>j</mi></msub><mi>/</mi><msub><mi>D</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">100a_j/D_j</annotation></semantics></math>.
+Country final shortfall is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><msub><mo>ℓ</mo><mi>j</mi></msub><mi>/</mi><msub><mi>D</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">100\ell_j/D_j</annotation></semantics></math>.
+These are different quantities. An exposed importer may replace much of
+its direct loss. An importer with little direct exposure may face a
+shortfall because it competes for replacement supply with others.</p>
+<p>The website counts a buyer as affected when</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>ℓ</mo><mi>j</mi></msub><mo>&gt;</mo><mo>max</mo><mo stretchy="false" form="prefix">{</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup><mo>,</mo><msub><mi>D</mi><mi>j</mi></msub><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>8</mn></mrow></msup><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+\ell_j&gt;\max\{10^{-7},D_j\times10^{-8}\}
+</annotation></semantics></math></p>
+<p>in million barrels. This threshold keeps numerical dust from
+increasing the displayed country count.</p>
+<h2 id="separating-supply-shortage-from-route-restrictions">2.
+Separating supply shortage from route restrictions</h2>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><annotation encoding="application/x-tex">\bar S_i</annotation></semantics></math>
+be each exporter’s scenario capacity. Ignoring the distribution of that
+supply, aggregate capacity alone implies the lower bound</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">y</mi></mrow></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>Y</mi><mo>−</mo><munder><mo>∑</mo><mi>i</mi></munder><msub><mover><mi>S</mi><mo accent="true">‾</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+L_{\mathrm{supply}}=\max\left\{0,Y-\sum_i\bar S_i\right\}.
+</annotation></semantics></math></p>
+<p>The output field <code>supplyFloor</code> is this quantity. It is a
+lower bound on unavoidable loss from insufficient total volume.</p>
+<p>The field <code>additionalNetworkLoss</code> is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">w</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">k</mi></mrow></msub><mo>=</mo><mo>max</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mi>L</mi><mo>−</mo><msub><mi>L</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">y</mi></mrow></msub><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+L_{\mathrm{network}}=\max\{0,L-L_{\mathrm{supply}}\}.
+</annotation></semantics></math></p>
+<p>It captures loss above the aggregate supply floor under the chosen
+arc constraints. This residual can include limited bilateral access,
+corridor restrictions, and the exclusion of domestic self-pairs. It
+should not be attributed to one physical shipping bottleneck without
+additional evidence.</p>
+<p>The main interface also compares existing routes with complete
+candidates. Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>E</mi></msub><annotation encoding="application/x-tex">L_E</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>C</mi></msub><annotation encoding="application/x-tex">L_C</annotation></semantics></math>
+be their respective aggregate losses. The routing penalty is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi mathvariant="normal">r</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">g</mi></mrow></msub><mo>=</mo><mn>100</mn><mfrac><mrow><msub><mi>L</mi><mi>E</mi></msub><mo>−</mo><msub><mi>L</mi><mi>C</mi></msub></mrow><mi>Y</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P_{\mathrm{routing}}=100\frac{L_E-L_C}{Y}.
+</annotation></semantics></math></p>
+<p>Its unit is percentage points. If the existing network loses 4% of
+the baseline and complete candidates lose 2.5%, the routing penalty is
+1.5 percentage points. It is not 1.5% of the existing-network loss.</p>
+<p>The complete-route calculation preserves the scenario’s supply
+limits, importer caps, self-pair exclusion, and selected corridor
+restrictions. Therefore
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>C</mi></msub><annotation encoding="application/x-tex">L_C</annotation></semantics></math>
+can exceed the aggregate supply floor. The routing penalty isolates the
+cost of retaining existing bilateral support and its expansion limits
+relative to that particular complete-candidate benchmark.</p>
+<p>For the supported scenarios, the following bounds provide a useful
+interpretation:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">p</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">y</mi></mrow></msub><mo>≤</mo><msub><mi>L</mi><mi>C</mi></msub><mo>≤</mo><msub><mi>L</mi><mi>E</mi></msub><mo>≤</mo><msub><mi>A</mi><mrow><mi mathvariant="normal">d</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+L_{\mathrm{supply}}\leq L_C\leq L_E\leq A_{\mathrm{direct}}.
+</annotation></semantics></math></p>
+<p>The last inequality follows from the feasible no-adjustment
+allocation. The ordering of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>C</mi></msub><annotation encoding="application/x-tex">L_C</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mi>E</mi></msub><annotation encoding="application/x-tex">L_E</annotation></semantics></math>
+follows from inclusion of the existing feasible set in the complete
+feasible set. These are model bounds, subject to numerical
+tolerance.</p>
+<h2 id="reading-the-severity-curve">3. Reading the severity curve</h2>
+<p>The horizontal axis is a cut fraction
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">q\in[0,1]</annotation></semantics></math>.
+The vertical axis is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>100</mn><mfrac><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>Y</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\lambda(q)=100\frac{L(q)}{Y}.
+</annotation></semantics></math></p>
+<p>The curve keeps the selected product, year, reserve allowance, route
+expansion, and selected identities fixed. It changes the cut from no
+reduction to full outage. Existing and complete-route curves are shown
+together.</p>
+<p>For a single supplier,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+reduces that supplier’s availability. For a corridor,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+reduces the selected route capacities. For a joint supplier scenario,
+the curve applies the same
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+to every selected supplier. It traces a common-cut path through a
+multidimensional scenario space.</p>
+<p>If the main scenario uses unequal supplier cuts, such as 50% and 25%,
+its result is not a point on the common-cut curve. The interface omits
+the current-scenario marker in that case. The main allocation still uses
+the distinct entered cuts.</p>
+<h3 id="monotonicity-and-kinks">Monotonicity and kinks</h3>
+<p>As
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+increases, every affected capacity weakly decreases. No capacity
+increases. Consequently
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mo>*</mo></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F^*(q)</annotation></semantics></math>
+cannot rise and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(q)</annotation></semantics></math>
+cannot fall.</p>
+<p>For a fixed network, each cut capacity is an affine function of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>.
+Maximum flow is the minimum of those cut capacities. Thus
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>F</mi><mo>*</mo></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F^*(q)</annotation></semantics></math>
+is piecewise linear and concave, while
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Y</mi><mo>−</mo><msup><mi>F</mi><mo>*</mo></msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(q)=Y-F^*(q)</annotation></semantics></math>
+is piecewise linear and convex. A kink marks a change in the minimum cut
+that limits service. It does not by itself identify an event date, a
+price jump, or a change in political behavior.</p>
+<h3 id="exact-single-supplier-formula">Exact single-supplier
+formula</h3>
+<p>A single supplier shock changes only one source arc, with capacity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>S</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">(1-q)S_k</annotation></semantics></math>.
+Every cut either contains that varying arc or does not. Cuts that
+contain it all have the same slope
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>S</mi><mi>k</mi></msub></mrow><annotation encoding="application/x-tex">-S_k</annotation></semantics></math>.
+The demand cut has capacity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>,
+and the baseline is feasible at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q=0</annotation></semantics></math>.</p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mn>1</mn></msub><mo>=</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L_1=L(1)</annotation></semantics></math>
+is the loss at a full outage, the entire single-supplier loss curve
+is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>max</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><msub><mi>L</mi><mn>1</mn></msub><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>S</mi><mi>k</mi></msub><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+L(q)=\max\{0,L_1-(1-q)S_k\}.
+</annotation></semantics></math></p>
+<p>The solver obtains
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mn>1</mn></msub><annotation encoding="application/x-tex">L_1</annotation></semantics></math>
+from a full-outage maximum-flow calculation and evaluates this formula
+for the displayed points. It does this separately for existing and
+complete routes. The exact curve is a hinge: an initial region of full
+service followed, if necessary, by a linear increase in loss.</p>
+<p>The absorption threshold is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><mo>max</mo><mrow><mo stretchy="true" form="prefix">{</mo><mn>0</mn><mo>,</mo><mo>min</mo><mrow><mo stretchy="true" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>−</mo><mfrac><msub><mi>L</mi><mn>1</mn></msub><msub><mi>S</mi><mi>k</mi></msub></mfrac><mo stretchy="true" form="postfix">}</mo></mrow><mo stretchy="true" form="postfix">}</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+q_0=\max\left\{0,\min\left\{1,1-\frac{L_1}{S_k}\right\}\right\}.
+</annotation></semantics></math></p>
+<p>For cuts up to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mn>0</mn></msub><annotation encoding="application/x-tex">q_0</annotation></semantics></math>,
+the allowed adjustments can preserve every import target. Beyond it,
+each additional unit of removed supplier availability causes an equal
+unit of aggregate service loss in this specific single-source model. If
+the full outage is absorbable,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">L_1=0</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q_0=1</annotation></semantics></math>.</p>
+<p>This formula relies on fixed routes and other capacities along the
+curve. It does not apply unchanged to a model that opens terminals at a
+threshold, increases spare capacity in response to higher prices, or
+changes demand as the shock grows.</p>
+<h3 id="joint-suppliers-and-corridors">Joint suppliers and
+corridors</h3>
+<p>A joint shock changes several source arcs. A corridor shock changes
+several bilateral arcs, or one bilateral arc in a pair scenario.
+Different cuts can contain different subsets of those arcs, so the curve
+can have multiple slopes and kinks.</p>
+<p>The implementation solves the primary maximum-flow problem at the
+requested severity points. The default grid has 40 intervals. The
+selected cut values and the separately computed absorption thresholds
+are added to the grid. The public solver accepts 10 to 200 curve
+intervals.</p>
+<p>When full-outage loss exceeds
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>×</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>11</mn></mrow></msup></mrow><annotation encoding="application/x-tex">Y\times10^{-11}</annotation></semantics></math>,
+the threshold is located using 38 bisection steps with full service
+defined by a loss no greater than that same numerical tolerance. If the
+full outage has no material loss, the threshold is one. These are
+numerical threshold calculations, not estimates of a physical failure
+probability.</p>
+<h2 id="three-summary-shock-metrics">4. Three summary shock metrics</h2>
+<h3 id="absorption-threshold">4.1 Absorption threshold</h3>
+<p>The absorption threshold is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><mo>sup</mo><mo stretchy="false" form="prefix">{</mo><mi>q</mi><mo>∈</mo><mrow><mo stretchy="true" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">]</mo></mrow><mo>:</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+q_0=\sup\{q\in[0,1]:L(q)=0\}.
+</annotation></semantics></math></p>
+<p>A larger
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mn>0</mn></msub><annotation encoding="application/x-tex">q_0</annotation></semantics></math>
+means the stated flexibility can absorb a larger cut before any baseline
+import target is left unserved. The threshold depends on the chosen
+product, panel, identities, support mode, and headroom assumptions. It
+is not a permanent attribute of a country.</p>
+<p>A threshold of 40% means the model can preserve the panel’s baseline
+import targets through a 40% cut along the stated severity path. It does
+not say that a 40% disruption would have no price, welfare, inventory,
+or transport-cost effect.</p>
+<h3 id="full-outage-loss">4.2 Full-outage loss</h3>
+<p>The full-outage loss is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>100</mn><mfrac><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>Y</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\lambda(1)=100\frac{L(1)}{Y}.
+</annotation></semantics></math></p>
+<p>It measures the service loss after fully removing the selected
+supplier availability or closing the selected corridor. The denominator
+is the whole measured import panel, not the selected exporter’s volume
+or the affected buyer’s imports.</p>
+<p>For a bilateral closure, a small panel-wide loss can coexist with a
+large shortfall for the selected importer. Both denominators should be
+reported when the country-level consequence matters.</p>
+<h3 id="integrated-stress">4.3 Integrated stress</h3>
+<p>Integrated stress is the area under the percentage-loss curve over
+the unit severity interval:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℐ</mi><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>q</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathcal I=\int_0^1\lambda(q)\,dq.
+</annotation></semantics></math></p>
+<p>Because
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+is a fraction, the numerical value is an average percentage loss across
+uniformly weighted severity levels. The application does not assign
+probabilities to those severities. Calling
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℐ</mi><annotation encoding="application/x-tex">\mathcal I</annotation></semantics></math>
+an expected loss would require a separate probability model.</p>
+<p>For a single supplier, the exact hinge gives</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ℐ</mi><mo>=</mo><mfrac><mrow><mn>50</mn><msub><mi>L</mi><mn>1</mn></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>q</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>Y</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathcal I=\frac{50L_1(1-q_0)}{Y}.
+</annotation></semantics></math></p>
+<p>This is the area of the triangular loss region. A late threshold and
+a moderate full-outage loss produce a smaller integrated stress than an
+early threshold with the same terminal loss.</p>
+<p>For joint suppliers and corridors, the implementation uses
+trapezoidal integration:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>ℐ</mi><mo accent="true">̂</mo></mover><mo>=</mo><munderover><mo>∑</mo><mrow><mi>a</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>a</mi></msub><mo>−</mo><msub><mi>q</mi><mrow><mi>a</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mfrac><mrow><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>a</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mrow><mi>a</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mn>2</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat{\mathcal I}=\sum_{a=1}^{M}(q_a-q_{a-1})
+\frac{\lambda(q_a)+\lambda(q_{a-1})}{2}.
+</annotation></semantics></math></p>
+<p>The numerical integration uses all displayed points, including
+inserted thresholds. If every kink is represented, it is exact.
+Otherwise, linear interpolation across a convex kink lies above the true
+curve, so the trapezoidal value can slightly overstate the integral,
+apart from numerical solve error. Increasing the grid density can assess
+the size of this approximation. The output records the integration
+method.</p>
+<h2 id="replacement-supply-and-route-expansion">5. Replacement supply
+and route expansion</h2>
+<p>The headroom grid varies two assumptions while retaining the selected
+shock:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>↦</mo><mn>100</mn><mfrac><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>h</mi><mo>,</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mi>Y</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(h,r)\longmapsto100\frac{L(h,r)}{Y}.
+</annotation></semantics></math></p>
+<p>The displayed rows use replacement supply allowances of 0%, 5%, 10%,
+and 20%. Columns use link expansion allowances of 0%, 25%, 50%, and
+100%.</p>
+<p>Increasing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+relaxes capacities of exporters eligible for headroom. Increasing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+relaxes unrestricted existing bilateral capacities. Both changes weakly
+enlarge the feasible set, so neither should increase aggregate loss.
+Plateaus are meaningful: a lever may have no benefit until another
+constraint is relaxed, or the existing bottleneck may already lie
+elsewhere.</p>
+<p>Under complete routes,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>
+is absent from the capacity definition. All grid columns are therefore
+identical. This is a direct consequence of the benchmark, not an
+indication that the slider failed.</p>
+<p>The grid keeps the actual entered shock magnitudes. For a joint
+scenario with unequal cuts, it retains both distinct cuts. This differs
+from the common-cut severity curve.</p>
+<h3 id="interpreting-improvements">Interpreting improvements</h3>
+<p>For two scenarios differing only in headroom, the improvement in
+service is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>F</mi><mo>=</mo><msup><mi>F</mi><mo>*</mo></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>h</mi><mn>2</mn></msub><mo>,</mo><msub><mi>r</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><msup><mi>F</mi><mo>*</mo></msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>h</mi><mn>1</mn></msub><mo>,</mo><msub><mi>r</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta F=F^*(h_2,r_2)-F^*(h_1,r_1).
+</annotation></semantics></math></p>
+<p>An associated loss reduction in percentage points is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mi>Δ</mi><mi>F</mi><mi>/</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">100\Delta F/Y</annotation></semantics></math>.
+Comparing this benefit with a cost of reserve supply, terminal capacity,
+or contracts would require an external cost model. The app does not
+estimate those costs.</p>
+<p>A sensitivity exercise should vary assumptions that are uncertain,
+rather than selecting only the values that produce a preferred result.
+If a conclusion changes substantially between 5% and 10% reserve supply,
+that dependence is part of the finding.</p>
+<h2 id="exporter-rankings">6. Exporter rankings</h2>
+<p>The ranking applies a separate 50% cut to each active exporter, one
+at a time, while retaining the current product, year, reserve allowance,
+expansion allowance, and route mode. It ranks by aggregate loss
+percentage, using direct loss as a secondary ordering when losses tie.
+The interface shows up to seven exporters with positive material
+loss.</p>
+<p>The ranking is not a list of the largest exporters. Size affects
+direct exposure, while substitutability and network access affect how
+much of that exposure remains unserved.</p>
+<p>It is also not the ranking of countries most likely to experience a
+disruption. The application has no event-probability model. The ranking
+answers a controlled comparison: which single 50% supplier reductions
+create the largest service losses under the same specified
+flexibility?</p>
+<p>When the current main scenario is a corridor restriction, the ranking
+still uses individual supplier cuts. The ranking caption identifies this
+separate experiment.</p>
+<h2 id="bilateral-flow-changes">7. Bilateral flow changes</h2>
+<p>For a known baseline pair, define</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><msubsup><mi>x</mi><mrow><mi>i</mi><mi>j</mi></mrow><mo>*</mo></msubsup><mo>−</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta_{ij}=x^*_{ij}-B_{ij}.
+</annotation></semantics></math></p>
+<p>A positive value is an increase in allocated flow. A negative value
+is a decrease. The quantity is in million barrels of the selected
+product.</p>
+<p>The flow table reports baseline, allocated flow, and change. It is
+ordered by the magnitude of change. Selecting a country restricts the
+view to its connected links. This is a view restriction, not an
+additional optimization constraint.</p>
+<p>On an unknown-baseline candidate, the numerical solver still uses its
+reference value in the optimization, but the interface displays the
+baseline as unknown and describes the result as a hypothetical
+allocation. Its observed change is not estimated.</p>
+<h3 id="gross-additions-reductions-and-net-loss">Gross additions,
+reductions, and net loss</h3>
+<p>The output includes gross positive reallocation</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mo>+</mo></msup><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><mo>max</mo><mo stretchy="false" form="prefix">{</mo><msub><mi>Δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">
+R^+=\sum_{ij}\max\{\Delta_{ij},0\}
+</annotation></semantics></math></p>
+<p>and total absolute change</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>Δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+C=\sum_{ij}|\Delta_{ij}|.
+</annotation></semantics></math></p>
+<p>If
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mo>−</mo></msup><mo>=</mo><msub><mo>∑</mo><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>max</mo><mo stretchy="false" form="prefix">{</mo><mi>−</mi><msub><mi>Δ</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">R^-=\sum_{ij}\max\{-\Delta_{ij},0\}</annotation></semantics></math>,
+then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>R</mi><mo>−</mo></msup><mo>−</mo><msup><mi>R</mi><mo>+</mo></msup><mo>=</mo><mi>L</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>C</mi><mo>=</mo><mi>L</mi><mo>+</mo><mn>2</mn><msup><mi>R</mi><mo>+</mo></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R^- - R^+=L,\qquad C=L+2R^+.
+</annotation></semantics></math></p>
+<p>The distinction matters. Gross bilateral movement can be large even
+when aggregate loss is small. A network may preserve almost all imports
+only by making substantial changes to counterparties.</p>
+<p>These flows are country-to-country annual allocations. A reduction
+from one pair and an increase on another do not identify the same
+physical cargo changing destination. No vessel-level tracking or
+transshipment inference is present.</p>
+<h2 id="map-network-and-complete-matrix">8. Map, network, and complete
+matrix</h2>
+<p>The three views represent the same selected allocation or observed
+comparison.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>View</th>
+<th>What it shows</th>
+<th>What to watch</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Map</td>
+<td>Directed links anchored at country label points</td>
+<td>The curves are schematic country connections, not shipping
+lanes</td>
+</tr>
+<tr class="even">
+<td>Circular network</td>
+<td>The same active links without geographic overlap</td>
+<td>Every statistical area can appear, including areas without map
+coordinates</td>
+</tr>
+<tr class="odd">
+<td>Complete pair matrix</td>
+<td>Every source-by-buyer combination in the selected panel</td>
+<td>Rows export and columns import, with separate styles for unknown and
+self-pairs</td>
+</tr>
+</tbody>
+</table>
+<p>For known quantities, green marks increases, rust dashed lines mark
+decreases, and a muted line marks negligible change. The matrix uses
+green and rust for signed changes, gray for unknown or incomparable
+entries, pale cells for no recorded change, and ink for excluded
+self-pairs. Hovering or selecting an item gives the underlying
+values.</p>
+<p>Line width and matrix color intensity use nonlinear display scaling
+to keep very different volumes visible together. They are not
+proportional measurement scales. Use the table or exported data for
+exact comparisons.</p>
+<p>The default link limit emphasizes the largest changes. Choosing all
+links retains every active link in that view. Display filters do not
+alter the model, its sensitivity calculations, or the full exports.</p>
+<h3 id="three-meanings-of-complete">Three meanings of complete</h3>
+<p>The word complete has different meanings in different parts of the
+app:</p>
+<ol type="1">
+<li><strong>All active links</strong> means the network drawing includes
+every link with baseline or allocated flow above the display tolerance.
+It is still a sparse graph when many possible pairs have no active
+flow.</li>
+<li><strong>Complete pair matrix</strong> means every exporter-importer
+combination in the selected panel is represented, including zero,
+unknown, and excluded entries.</li>
+<li><strong>Complete candidate routes</strong> means the optimization
+permits every non-self exporter-importer candidate in the selected
+roles, subject to supply, demand, and corridor capacities.</li>
+</ol>
+<p>The full country directory is broader than all three. It includes
+every ordered country and statistical-area pair in the catalog, while
+recording which roles and quantities are actually supported by a
+selected panel. Catalog coverage does not imply that every listed pair
+has sufficient data for a direct shock estimate.</p>
+<p>A country shown as both an exporter and an importer is one visual
+node but has two separate roles in the optimization. Apparent paths
+through that visual node do not establish a physically feasible transit
+route.</p>
+<h2 id="country-ranges-and-concentration-of-loss">9. Country ranges and
+concentration of loss</h2>
+<p>The country inspector shows the selected allocation and a separate
+interval of possible shortfalls at the same maximum aggregate service.
+The interval is calculated before the proportional fairness rule. It
+demonstrates how much of a country’s outcome is determined by capacities
+and how much depends on allocation priorities.</p>
+<p>A narrow interval means the aggregate optimum leaves little scope to
+change that country’s service. A wide interval means the country result
+depends materially on how scarce volume is assigned. The stage-2 and
+stage-3 rules select one point inside those structural
+possibilities.</p>
+<p>The interval endpoints are not jointly attainable across all
+countries in general. Giving every importer its favorable endpoint can
+exceed available supply. The intervals also do not account for errors in
+trade quantities, uncertainty about spare capacity, or unknown physical
+restrictions.</p>
+<p>For reviewing an exported scenario, a useful additional statistic is
+each importer’s contribution to aggregate loss:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>j</mi></msub><mo>=</mo><mfrac><msub><mo>ℓ</mo><mi>j</mi></msub><mi>L</mi></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>L</mi><mo>&gt;</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\pi_j=\frac{\ell_j}{L},\qquad L&gt;0.
+</annotation></semantics></math></p>
+<p>This separates proportional country severity from system
+contribution. A small importer can have a high own-country shortfall
+percentage and still account for a small share of total unserved volume.
+The app displays the underlying quantities, but
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>j</mi></msub><annotation encoding="application/x-tex">\pi_j</annotation></semantics></math>
+is an additional calculation rather than a separate headline card.</p>
+<h2 id="sensitivity-from-cuts-and-flow-graphs">10. Sensitivity from cuts
+and flow graphs</h2>
+<p>The returned minimum cut provides a direct link between network
+structure and marginal service. If one cut remains uniquely limiting
+over a small capacity change, then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>d</mi><msup><mi>F</mi><mo>*</mo></msup></mrow><mrow><mi>d</mi><mi>θ</mi></mrow></mfrac><mo>=</mo><munder><mo>∑</mo><mrow><mi>a</mi><mo>∈</mo><msup><mi>δ</mi><mo>+</mo></msup><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>W</mi><mo>*</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow></munder><mfrac><mrow><mi>d</mi><msub><mi>c</mi><mi>a</mi></msub></mrow><mrow><mi>d</mi><mi>θ</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{dF^*}{d\theta}=\sum_{a\in\delta^+(W^*)}\frac{dc_a}{d\theta}.
+</annotation></semantics></math></p>
+<p>Only capacities crossing the active cut contribute to this local
+derivative. At a kink, more than one cut can be active and a single
+derivative may not exist.</p>
+<p>For one supplier, this produces the exact hinge behavior. Before the
+absorption threshold, increasing the cut can leave service unchanged.
+After the threshold, loss rises with slope
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>k</mi></msub><annotation encoding="application/x-tex">S_k</annotation></semantics></math>
+in volume per unit cut fraction. For several suppliers or corridor arcs,
+the local slope is the sum of the affected capacities crossing the
+active cut, with the appropriate baseline coefficients.</p>
+<p>A marginal service value has units of barrels served per barrel of
+added capacity. It is not a monetary shadow price. Converting it into an
+investment value requires prices, costs, duration, and an economic
+objective outside this demo.</p>
+<h3 id="a-practical-graph-based-review">A practical graph-based
+review</h3>
+<p>A useful sequence is to read the cut alongside the flow changes:</p>
+<ol type="1">
+<li>Identify the arcs crossing the minimum cut and their types.</li>
+<li>Inspect which candidate replacements gain volume in the selected
+allocation.</li>
+<li>Check whether relevant exporter capacities or route capacities
+remain binding.</li>
+<li>Increase one capacity assumption and resolve the scenario.</li>
+<li>Confirm whether service improves and whether the limiting cut
+changes.</li>
+</ol>
+<p>A visually prominent edge need not be the best place to add capacity.
+A small route can be decisive if it crosses the active cut, while adding
+capacity to a large nonlimiting route can leave aggregate service
+unchanged. Conversely, membership in one returned cut is not proof that
+a single arc expansion will improve service if another equally small cut
+remains limiting.</p>
+<p>The interface exposes a global
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,
+rather than a separate capacity slider for every edge. Fine-grained
+investments therefore require an extension to the model inputs. The
+current cut and flow exports can guide which extensions deserve
+examination.</p>
+<h2 id="joint-shocks-and-interaction">11. Joint shocks and
+interaction</h2>
+<p>Joint supplier losses can be more damaging than a naive sum of
+separate losses because both suppliers may draw on the same substitutes.
+However, the selected-supplier set also determines eligibility for
+reserve headroom. A selected supplier at a zero cut receives capacity
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>i</mi></msub><annotation encoding="application/x-tex">S_i</annotation></semantics></math>,
+while an unselected supplier receives
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>h</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>S</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">(1+h)S_i</annotation></semantics></math>.</p>
+<p>To isolate a joint interaction cleanly, retain the same selected set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">H=\{a,b\}</annotation></semantics></math>
+and evaluate four cases:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝒥</mi><mo>=</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>a</mi></msub><mo>,</mo><msub><mi>q</mi><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>a</mi></msub><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><msub><mi>q</mi><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathcal J=L(q_a,q_b)-L(q_a,0)-L(0,q_b)+L(0,0).
+</annotation></semantics></math></p>
+<p>All four cases must use the same panel, route assumptions, and
+headroom convention. Positive
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝒥</mi><annotation encoding="application/x-tex">\mathcal J</annotation></semantics></math>
+means the joint scenario adds loss beyond the two separate increments
+relative to that matched reference. This four-case statistic is not
+currently a displayed card, but it can be calculated from four scenario
+exports using the two-supplier controls.</p>
+<p>Simply subtracting two single-supplier runs from a joint run can mix
+interaction with the change in which countries are eligible for reserve
+supply. Reporting the reference construction avoids that ambiguity.</p>
+<p>The app’s common-cut curve provides another useful comparison,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo>,</mo><mi>q</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">L(q,q)</annotation></semantics></math>,
+but it does not represent all asymmetric combinations. A joint surface
+over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>q</mi><mi>a</mi></msub><mo>,</mo><msub><mi>q</mi><mi>b</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(q_a,q_b)</annotation></semantics></math>
+would be an additional sensitivity calculation.</p>
+<h2 id="observed-changes-are-a-separate-calculation">12. Observed
+changes are a separate calculation</h2>
+<p>Observed mode compares two annual UN Comtrade matrices. It does not
+show the optimization result, and it does not assign the observed change
+to a particular shock.</p>
+<p>Let
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>a</mi></msubsup><annotation encoding="application/x-tex">Q^a_{ij}</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>b</mi></msubsup><annotation encoding="application/x-tex">Q^b_{ij}</annotation></semantics></math>
+be quantities in the two years. The comparison includes only pairs whose
+quantities and reporter scope are usable in both years. Call that
+matched set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>.
+Then</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mi>a</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>M</mi></mrow></munder><msubsup><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>a</mi></msubsup><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>V</mi><mi>b</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>M</mi></mrow></munder><msubsup><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>b</mi></msubsup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+V_a=\sum_{(i,j)\in M}Q^a_{ij},\qquad
+V_b=\sum_{(i,j)\in M}Q^b_{ij},
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>Δ</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">b</mi><mi mathvariant="normal">s</mi></mrow></msubsup><mo>=</mo><msubsup><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>b</mi></msubsup><mo>−</mo><msubsup><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>a</mi></msubsup><mo>,</mo><mspace width="2.0em"></mspace><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>M</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Delta^{\mathrm{obs}}_{ij}=Q^b_{ij}-Q^a_{ij},\qquad (i,j)\in M.
+</annotation></semantics></math></p>
+<p>A missing or rejected quantity remains unknown. If only one year has
+a usable quantity, that year’s value is retained in the exported pair
+record, but the difference is not calculated and the pair does not enter
+matched totals.</p>
+<h3 id="share-turnover">Share turnover</h3>
+<p>For positive matched totals, define normalized pair shares</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>a</mi></msubsup><mo>=</mo><mfrac><msubsup><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>a</mi></msubsup><msub><mi>V</mi><mi>a</mi></msub></mfrac><mo>,</mo><mspace width="2.0em"></mspace><msubsup><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>b</mi></msubsup><mo>=</mo><mfrac><msubsup><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>b</mi></msubsup><msub><mi>V</mi><mi>b</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+p^a_{ij}=\frac{Q^a_{ij}}{V_a},\qquad
+p^b_{ij}=\frac{Q^b_{ij}}{V_b}.
+</annotation></semantics></math></p>
+<p>Share turnover is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mfrac><mn>100</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>M</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">|</mo><msubsup><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>b</mi></msubsup><mo>−</mo><msubsup><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>a</mi></msubsup><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+T=\frac{100}{2}\sum_{(i,j)\in M}|p^b_{ij}-p^a_{ij}|.
+</annotation></semantics></math></p>
+<p>It measures the change in bilateral composition after normalizing
+away the difference in aggregate volume. Its range is 0% to 100% when
+both share vectors are defined. Zero means unchanged composition, while
+100% means disjoint positive support.</p>
+<p>The implementation includes a division-by-zero guard for empty
+totals. The probability-share interpretation requires positive totals in
+both years. An empty matched period should be treated as a coverage
+limitation rather than a meaningful turnover comparison.</p>
+<h3 id="volume-change-intensity">Volume change intensity</h3>
+<p>Volume change intensity is</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mn>100</mn><mfrac><mrow><munder><mo>∑</mo><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>∈</mo><mi>M</mi></mrow></munder><mrow><mo stretchy="true" form="prefix">|</mo><msubsup><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>b</mi></msubsup><mo>−</mo><msubsup><mi>Q</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>a</mi></msubsup><mo stretchy="true" form="postfix">|</mo></mrow></mrow><mrow><msub><mi>V</mi><mi>a</mi></msub><mo>+</mo><msub><mi>V</mi><mi>b</mi></msub></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+V=100\frac{\sum_{(i,j)\in M}|Q^b_{ij}-Q^a_{ij}|}{V_a+V_b}.
+</annotation></semantics></math></p>
+<p>It differs from share turnover because it retains changes in total
+volume. It is bounded between 0% and 100% for nonnegative quantities and
+positive combined volume. If every route doubles, share turnover is zero
+while volume change intensity is positive.</p>
+<h3 id="newly-recorded-and-closed-links">Newly recorded and closed
+links</h3>
+<p>A newly recorded link has a known zero in the earlier year and a
+positive quantity in the later year. A closed link has a positive
+earlier quantity and a known zero later quantity. These labels apply
+within the matched reporting scope. Unknown earlier trade is not
+relabeled as a newly created route.</p>
+<p>Changes between two annual observations combine all events that
+affected trade during that interval. They can reflect demand growth,
+prices, contracts, policy, reporting revisions, and supply changes. They
+are not a causal estimate of the Russia-Ukraine shock or of any single
+policy intervention.</p>
+<h2 id="uncertainty-fit-and-model-scope">13. Uncertainty, fit, and model
+scope</h2>
+<p>The sensitivity curves answer what happens when assumptions change.
+They are not a statistical goodness-of-fit measure. Country allocation
+ranges answer how service can vary among aggregate-optimal allocations.
+They are not an uncertainty distribution over future trade.</p>
+<p>The current browser model uses fixed annual import targets. It cannot
+allocate an importer more than its baseline
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>j</mi></msub><annotation encoding="application/x-tex">D_j</annotation></semantics></math>.
+If actual imports rise above that target, their growth is outside the
+feasible set by construction. Comparing such an observation directly
+with the scenario allocation mixes a change in demand targets with a
+test of reallocation capacity.</p>
+<p>A careful historical evaluation should state the comparison target
+first. Possible targets include aggregate loss relative to a fixed
+baseline, importer shares within a fixed cohort, changes in bilateral
+quantities, or shortages under an independently estimated demand
+scenario. They are different evaluation problems.</p>
+<p>For any chosen target, retain a clear separation between parameters
+estimated using the disruption episode and outcomes used to evaluate it.
+Revising
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>,
+or a behavioral extension until it matches one episode is calibration.
+Evidence of predictive value requires evaluation on observations not
+used to choose those adjustments.</p>
+<h3 id="conversion-sensitivity">Conversion sensitivity</h3>
+<p>If every volume in one commodity panel is multiplied by the same
+positive factor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>,
+then its supply, demand, route capacities, feasible flows, and loss
+volumes all scale by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>.
+Percentage loss, recovery, routing penalty, country service fractions,
+and the absorption threshold remain unchanged in exact arithmetic.</p>
+<p>This explains why a uniform alternative density conversion changes
+the barrel totals but does not change the normalized network results.
+Pair-specific density or quality changes can alter the relative baseline
+structure and therefore can affect normalized results. The application
+does not estimate such pair-specific conversion factors.</p>
+<h3 id="questions-to-ask-when-reporting-a-scenario">Questions to ask
+when reporting a scenario</h3>
+<p>A useful scenario statement gives the product and baseline year, the
+reporting scope, the exact supplier or corridor cut, the replacement
+supply and route expansion assumptions, and the route support mode. It
+then reports aggregate loss and the countries bearing that loss,
+followed by the sensitivity of the conclusion to the uncertain
+assumptions.</p>
+<p>The resulting statement is conditional: under this measured baseline
+and these capacities, this amount of service remains feasible. That
+wording preserves the distinction between a transparent capacity
+calculation and a forecast of how the market will actually respond.</p>
+<h2 id="implementation-map">Implementation map</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Output</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Aggregate loss, direct exposure, and recovery</td>
+<td><code>summary</code> in <a href="../solver.js">solver.js</a></td>
+</tr>
+<tr class="even">
+<td>Routing penalty and country results</td>
+<td><code>solveScenario</code> in <a
+href="../solver.js">solver.js</a></td>
+</tr>
+<tr class="odd">
+<td>Severity points, thresholds, and integrated stress</td>
+<td><code>sensitivityCurve</code></td>
+</tr>
+<tr class="even">
+<td>Headroom grid</td>
+<td><code>sensitivityGrid</code></td>
+</tr>
+<tr class="odd">
+<td>Controlled exporter ranking</td>
+<td><code>rankSuppliers</code></td>
+</tr>
+<tr class="even">
+<td>Separate country allocation bounds</td>
+<td><code>countryEnvelopes</code></td>
+</tr>
+<tr class="odd">
+<td>Observed turnover and volume change intensity</td>
+<td><code>historical</code> in <a href="../app.js">app.js</a></td>
+</tr>
+<tr class="even">
+<td>Map, circular network, and matrix</td>
+<td><code>renderNetwork</code>, <code>renderMatrix</code>, and
+<code>matrixData</code></td>
+</tr>
+<tr class="odd">
+<td>Country and flow exports</td>
+<td><code>countryCSV</code>, <code>flowCSV</code>, and
+<code>exportJSON</code></td>
+</tr>
+</tbody>
+</table></main><footer><a href="https://github.com/stone-technologies/maritime_shock">Source on GitHub</a> · Saved snapshot: 24 November 2026</footer></body></html>
